@@ -377,6 +377,7 @@ const ICON = {
   stop: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>',
   edit: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
   check: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  flame: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2c.8 3.6 5 5.4 5 10.4A5 5 0 0 1 7 12.6c0-2.6 1.6-3.8 2.2-6 1.2 1.2 1.8 2.4 2 3.6.6-2.6 1-5.4.8-8.2z" fill="currentColor"/></svg>',
   lock: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
 };
 const boxMark = done => done ? ICON.check : '';
@@ -447,6 +448,8 @@ function briefingText() {
     const rd = relDay(e.date);
     lines.push(`${e.type}${subj ? ' in ' + subj : ''} ${rd === 'heute' ? 'ist heute' : ['morgen', 'übermorgen'].includes(rd) || rd.startsWith('in ') ? 'ist ' + rd : 'am ' + rd}${e.topic ? ', Thema: ' + e.topic : ''}.`);
   });
+  const train = trainingDue();
+  if (train) lines.push(`Für ${train.subj ? train.subj.name : train.g.subject} heute: ${train.g.train} im Spielesaal, ${train.g.focus}.`);
   const st = streakInfo().count;
   if (st >= 2) lines.push(`Deine Serie steht bei ${st} Schultagen.`);
   lines.push('Viel Erfolg!');
@@ -481,9 +484,12 @@ function nextAction(t, rec) {
   if (pick === 'ranzen' && !rec.ranzen && missing) return { kind: 'ranzen', missing, chosen: true };
   const ph = pick && open.find(h => h.id === pick);
   if (ph) return { kind: 'hw', h: ph, label: 'Deine Wahl', chosen: true };
+  const train = trainingDue();
+  if (pick === 'lsp' && train) return { kind: 'lernspiel', i: train, chosen: true };
   const urgent = open.filter(h => h.due <= horizon);
   if (urgent.length) return { kind: 'hw', h: urgent[0], label: urgent[0].due < today ? 'Überfällig' : 'Als Nächstes' };
   if (!rec.ranzen && missing) return { kind: 'ranzen', missing };
+  if (train) return { kind: 'lernspiel', i: train };
   if (rec.goal && !dailySolved()) return { kind: 'puzzle' };
   if (open.length) return { kind: 'hw', h: open[0], label: 'Vorarbeiten' };
   return { kind: 'free' };
@@ -498,6 +504,8 @@ function nextChooser(a, t, rec) {
   });
   const missing = ranzenItems(t.date).filter(i => !S.ranzen.checked.includes(i.txt)).length;
   if (a.kind !== 'ranzen' && !rec.ranzen && missing) opts.push({ id: 'ranzen', tag: '', text: 'Ranzen packen', meta: `noch ${missing} Sache${missing === 1 ? '' : 'n'}` });
+  const train = trainingDue();
+  if (a.kind !== 'lernspiel' && train) opts.push({ id: 'lsp', tag: subjTag(train.subj), text: train.g.train, meta: examPillText(train) });
   if (!opts.length && !a.chosen) return '';
   return `<div class="row tight chooser">
       ${opts.length ? `<button class="btn small ghost" data-action="next-choose">${nextChoosing ? 'Auswahl schließen' : `Lieber etwas anderes (${opts.length})`}</button>` : ''}
@@ -543,6 +551,13 @@ function nextCard(t, rec) {
     title = `Ranzen packen für ${esc(t.label === 'Heute' ? 'heute' : t.label === 'Morgen' ? 'morgen' : t.label)}`;
     meta = `Noch ${a.missing} Sache${a.missing === 1 ? '' : 'n'}`;
     buttons = `<button class="btn small primary" data-action="scroll-ranzen">Zum Ranzen-Check</button>`;
+  } else if (a.kind === 'lernspiel') {
+    const i = a.i;
+    label = a.chosen ? 'Deine Wahl' : i.days <= 1 ? 'Letzter Feinschliff' : 'Training für die ' + (i.exam.type === 'Test' ? 'Test' : 'Klausur');
+    title = subjTag(i.subj) + esc(i.g.train);
+    meta = esc(i.g.name) + ' · ' + esc(i.g.focus);
+    extra = `<div>${examPill(i)}</div>`;
+    buttons = `<button class="btn small primary" data-action="lsp-open" data-id="${i.g.id}">${ICON.play} Los geht's</button>`;
   } else if (a.kind === 'puzzle') {
     const g = dailyGame();
     label = 'Tagesziel geschafft';
@@ -626,7 +641,7 @@ function viewToday() {
       <div class="card hello-card">
         <div class="hello-top">
           <span class="eyebrow">Heute · ${WEEKDAYS[now.getDay()]}, ${now.getDate()}. ${MONTHS_LONG[now.getMonth()]}${inHoliday(today) ? ' · Ferien' : ''}</span>
-          <button class="xp" data-go="me" aria-label="Zu deinem Profil"><span class="streak">🔥 ${st.count}</span><span>Lv ${lv.lvl} · ${S.xp.toLocaleString('de-DE')} XP</span></button>
+          <button class="xp" data-go="me" aria-label="Zu deinem Profil"><span class="streak">${ICON.flame}${st.count}</span><span>Lv ${lv.lvl} · ${S.xp.toLocaleString('de-DE')} XP</span></button>
         </div>
         <h1>${greet} ${esc(S.settings.name)}! <span class="gradtext">${esc(motto)}</span></h1>
         <p class="quote">${esc(quoteOfDay())}</p>
@@ -656,7 +671,7 @@ function viewToday() {
       </section>
 
       <section class="card" id="ranzen">
-        <div class="card-head"><h2>🎒 Ranzen für ${esc(tLower)}</h2>${rec.ranzen ? `<span class="pill p-good">${ICON.check} gepackt</span>` : `<span class="tag">+${XP.ranzen} XP</span>`}</div>
+        <div class="card-head"><h2>Ranzen für ${esc(tLower)}</h2>${rec.ranzen ? `<span class="pill p-good">${ICON.check} gepackt</span>` : `<span class="tag">+${XP.ranzen} XP</span>`}</div>
         ${items.length ? `<ul class="check-list">${items.map(i => `
           <li><button class="check ${checked.has(i.txt) ? 'done' : ''}" data-action="pack" data-item="${esc(i.txt)}">
             <span class="box">${boxMark(checked.has(i.txt))}</span>
@@ -1450,7 +1465,7 @@ function showDialog(html, onSubmit) {
 
 /* ---------- Routing und Ereignisse ---------- */
 
-const VIEWS = { today: viewToday, homework: viewHomework, events: viewEvents, plan: viewPlan, me: viewMe, game: viewGame };
+const VIEWS = { today: viewToday, spiele: viewSpiele, homework: viewHomework, events: viewEvents, plan: viewPlan, me: viewMe, game: viewGame };
 let current = (location.hash || '#today').slice(1);
 if (!VIEWS[current] || current === 'game') current = 'today';
 
@@ -1508,6 +1523,8 @@ document.addEventListener('click', ev => {
     case 'next-auto': S.nextPick = null; nextChoosing = false; save(); render(); break;
     case 'scroll-ranzen': document.getElementById('ranzen')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
     case 'hw-new': openHomeworkDialog(); break;
+    case 'lsp-open': openLernspiel(id); break;
+    case 'lsp-close': closeLernspiel(); break;
     case 'hw-edit': openHomeworkDialog(id); break;
     case 'hw-toggle': toggleHomework(id); break;
     case 'hw-delete':
@@ -1574,12 +1591,14 @@ document.addEventListener('change', ev => {
 window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIEWS[v] && v !== 'game' && v !== current) { current = v; render(); } });
 
 // Beim Zurückkehren in die App (z. B. am nächsten Morgen) neu zeichnen.
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); autoSync(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('player').hidden) { render(); checkLernspiele(); autoSync(); } });
 
 if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => {};
 
+seedLernspiele();
 checkBadges();
 render();
+checkLernspiele();
 autoSync();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

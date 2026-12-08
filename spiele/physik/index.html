@@ -1,0 +1,1738 @@
+<title>Lichtstrahl-Expedition</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: Expeditions-Atlas. Karte oben als Bühne, darunter Stationskarten; Aufgaben als einzelne große Karten, tablet-first. */
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+#app{max-width:1100px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.35rem,2.8vw,1.8rem);font-weight:800}
+h3{font-size:1.2rem;font-weight:800}
+h4{font-size:1rem;font-weight:600;color:var(--muted)}
+p{margin:0}
+.small{font-size:.9rem;color:var(--muted)}
+.muted{color:var(--muted)}
+.lead{font-size:1.05rem;max-width:65ch}
+.kicker{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.center{justify-content:center}
+.btn{font:inherit;font-weight:700;border-radius:999px;border:2px solid transparent;padding:10px 18px;cursor:pointer;min-height:46px;color:var(--ink);background:transparent;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--pri);color:var(--pri-ink)}
+.btn.primary:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{border-color:var(--line);background:var(--panel)}
+.btn.ghost:disabled{opacity:.5}
+.btn.big{font-size:1.1rem;padding:12px 26px;min-height:54px}
+.btn.small{min-height:40px;padding:6px 14px;font-size:.9rem}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.danger:not(.ghost){background:var(--bad);color:var(--pri-ink)}
+.linkbtn{font:inherit;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:8px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--bad);color:#fff;font-size:.75rem;margin-left:4px;padding:0 6px}
+/* Kopf */
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.top .sub{color:var(--muted);margin-top:4px;font-family:var(--mono);font-size:.85rem}
+.topnav{display:flex;gap:8px;flex-wrap:wrap}
+.namecard label{font-family:var(--display);font-weight:800;font-size:1.2rem;display:block;margin-bottom:8px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px}
+#nameIn{flex:1;min-width:0;max-width:320px}
+/* Karte */
+.mapcard{padding:10px}
+.worldmap{width:100%;height:auto;display:block;border-radius:10px;touch-action:manipulation}
+.m-ocean{fill:var(--ocean)}
+.m-land{fill:var(--landc);stroke:var(--coast);stroke-width:.6}
+.m-lat{stroke:var(--grid);stroke-width:1;stroke-dasharray:5 5;opacity:.8}
+.m-eq{stroke-width:1.6;stroke-dasharray:none}
+.m-latlab{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.m-route{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-dasharray:2 6;stroke-linecap:round;opacity:.55}
+.m-st{cursor:pointer}
+.m-st.locked{cursor:not-allowed;opacity:.75}
+.m-dot{stroke:var(--panel);stroke-width:3}
+.m-st.done .m-dot{stroke:var(--gold);stroke-width:3.5}
+.m-num{font-family:var(--display);font-weight:800;font-size:15px;fill:#11242a;pointer-events:none}
+.m-pulse{fill:none;stroke:var(--gold);stroke-width:3;animation:pulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{from{transform:scale(.7);opacity:1}to{transform:scale(1.5);opacity:0}}
+.m-bossdot{fill:var(--boss);opacity:.2}
+.m-boss.locked{opacity:.45}
+.sw{fill:none;stroke:var(--boss);stroke-width:3;stroke-linecap:round}
+.swirl{animation:spin 6s linear infinite;transform-box:view-box}
+@keyframes spin{to{transform:rotate(-360deg)}}
+.maphint{padding:8px 6px 2px;color:var(--muted);font-size:.92rem}
+/* Stationskarten */
+.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.stcard{font:inherit;color:var(--ink);text-align:left;display:flex;gap:12px;align-items:center;padding:14px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);cursor:pointer;position:relative;overflow:hidden;min-height:88px}
+.stcard::before{content:"";position:absolute;inset:0 auto 0 0;width:7px;background:var(--z)}
+.stcard.locked{opacity:.55;cursor:not-allowed}
+.stnum{font-family:var(--display);font-weight:800;font-size:1.6rem;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--z);color:#11242a;flex:none;margin-left:4px}
+.stbody{display:flex;flex-direction:column;min-width:0;flex:1}
+.stzone{font-size:.78rem;color:var(--muted)}
+.stzone .bonus{color:var(--pri)}
+.stname{font-family:var(--display);font-weight:800;font-size:1.15rem}
+.stplace{font-size:.88rem;color:var(--muted)}
+.ststars{color:var(--gold);font-size:1.1rem;letter-spacing:1px;flex:none;font-size:.95rem}
+.bosscard{grid-column:1/-1;--z:var(--boss)}
+.bossicon{width:48px;display:grid;place-items:center;flex:none}
+.foot{text-align:center}
+/* Intro */
+.crumbs{display:flex;gap:8px}
+.intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;border-top:8px solid var(--z)}
+.introtext{display:flex;flex-direction:column;gap:12px;min-width:0}
+.story{font-size:1.08rem;max-width:60ch}
+.meta{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.introside{min-width:0}
+@media (max-width:760px){.intro{grid-template-columns:1fr}}
+.lernkarte{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.lk-head{background:var(--z);padding:12px 18px;color:#11242a}
+.lk-head .lk-zone{font-family:var(--mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+.lernkarte dl{margin:0;padding:6px 18px 14px;display:grid;gap:0}
+.lernkarte dl>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.lernkarte dl>div:last-child{border-bottom:0}
+.lernkarte dt{font-weight:700}
+.lernkarte dd{margin:0}
+@media (max-width:560px){.lernkarte dl>div{grid-template-columns:1fr;gap:2px}}
+.pagetitle{font-size:clamp(1.6rem,3.5vw,2.2rem)}
+.atlasgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+.method ol{margin:10px 0;padding-left:22px;display:grid;gap:4px}
+.method p{margin-top:8px}
+/* Klimadiagramm */
+.climate{width:100%;max-width:520px;height:auto;display:block;background:var(--panel2);border-radius:10px}
+.cd-grid{stroke:var(--line);stroke-width:1}
+.cd-zero{stroke:var(--ink);stroke-width:1.4}
+.cd-ax{stroke-width:2}
+.cd-axt{stroke:var(--temp)} .cd-axn{stroke:var(--prec)}
+.cd-break{stroke:var(--prec);stroke-width:1.5;fill:none}
+.cd-lab{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.cd-lab.cd-t,.cd-unit.cd-t{fill:var(--temp)} .cd-lab.cd-n,.cd-unit.cd-n{fill:var(--prec)}
+.cd-unit{font-family:var(--mono);font-size:11px;font-weight:700}
+.cd-title{font-family:var(--display);font-weight:800;font-size:14px;fill:var(--ink)}
+.cd-sub{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
+.cd-bar{fill:var(--prec);opacity:.85}
+.cd-bar.err{fill:var(--bad);opacity:1}
+.cd-line{fill:none;stroke:var(--temp);stroke-width:2.5;stroke-linejoin:round}
+.cd-dot{fill:var(--temp)}
+.cd-dot.err{fill:var(--bad);stroke:var(--panel);stroke-width:2}
+.cd-tap{fill:transparent;cursor:pointer}
+.cd-tap.on{fill:var(--gold);opacity:.32}
+.cd-tap.ok{fill:var(--ok);opacity:.3} .cd-tap.miss{fill:var(--gold);opacity:.35;stroke:var(--bad);stroke-width:2;stroke-dasharray:4 3} .cd-tap.bad{fill:var(--bad);opacity:.3}
+.cd-drag{fill:transparent;cursor:ns-resize}
+.drawdiag .climate{max-width:620px;touch-action:none}
+.tablewrap{overflow-x:auto;margin-top:10px}
+.ctab{border-collapse:collapse;font-family:var(--mono);font-size:.82rem;font-variant-numeric:tabular-nums;width:100%;min-width:440px}
+.ctab th,.ctab td{border:1px solid var(--line);padding:5px 4px;text-align:center}
+.ctab tbody th{color:var(--muted)}
+.ctab tbody tr:first-child td{color:var(--temp)} .ctab tbody tr:last-child td{color:var(--prec)}
+/* Aufgaben */
+.taskhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tinfo{display:flex;flex-direction:column;line-height:1.2}
+.tinfo b{font-family:var(--display);font-size:1.1rem}
+.tinfo span{font-size:.85rem;color:var(--muted)}
+.pdots{display:flex;gap:6px;margin-left:auto}
+.pdot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.pdot.ok{background:var(--ok)} .pdot.bad{background:var(--bad)} .pdot.now{background:var(--z);box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--z)}
+.task{display:flex;flex-direction:column;gap:16px;padding:22px}
+.task .q{font-size:clamp(1.2rem,2.4vw,1.5rem);max-width:60ch}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.split{grid-template-columns:1fr}}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;text-align:left;padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;min-height:56px;display:flex;gap:12px;align-items:center}
+.opt.sel{border-color:var(--pri);background:var(--sel)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg);text-decoration:line-through;text-decoration-thickness:1px}
+.opt.missed{border-color:var(--ok);border-style:dashed}
+.opt:disabled{cursor:default}
+.opt .box{width:22px;height:22px;border-radius:6px;border:2px solid var(--muted);flex:none}
+.opt.sel .box{background:var(--pri);border-color:var(--pri);box-shadow:inset 0 0 0 3px var(--panel2)}
+.hints{display:grid;gap:8px}
+.hint{background:var(--hint);color:var(--hintink);padding:10px 14px;border-radius:10px}
+.fb{padding:14px 16px;border-radius:12px;display:flex;flex-direction:column;gap:6px}
+.fb.good{background:var(--okbg);border:2px solid var(--ok)}
+.fb.bad{background:var(--badbg);border:2px solid var(--bad)}
+.fb.retry{background:var(--hint);color:var(--hintink)}
+.fb b{font-family:var(--display);font-size:1.1rem}
+.fb .note{font-size:.85rem;color:var(--muted)}
+.hit{font-family:var(--display);font-weight:800;font-size:1.3rem;color:var(--boss)}
+.hit.ouch{color:var(--bad)}
+.actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.chip{font:inherit;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;text-align:left;min-height:48px;width:100%}
+.chip.right{border-color:var(--ok);background:var(--okbg)} .chip.wrong{border-color:var(--bad);background:var(--badbg)}
+.ordergrid,.matchgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:600px){.ordergrid{grid-template-columns:1fr}}
+.pool{display:grid;gap:8px;margin-top:8px}
+.answer{margin:8px 0 0;padding-left:26px;display:grid;gap:8px}
+.answer li::marker{font-family:var(--mono);color:var(--muted)}
+.answer li.empty{height:48px;border:2px dashed var(--line);border-radius:10px}
+.chip.placed{border-color:var(--pri)}
+.mcol{display:grid;gap:8px;align-content:start}
+.chip.m.sel{border-color:var(--gold);background:var(--hint);color:var(--hintink)}
+.chip.m.paired{border-color:var(--pc)}
+.pn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pc);color:#fff;font-size:.8rem;font-weight:700;margin-right:8px}
+.solution{background:var(--panel2);border-radius:10px;padding:12px 14px}
+.solution ol,.solution ul{margin:6px 0 0;padding-left:22px}
+.numwrap,.freewrap{display:flex;flex-direction:column;gap:8px}
+.numwrap label,.freewrap label{font-weight:700}
+#numIn{font-family:var(--mono);font-size:1.4rem;width:180px}
+.unit{font-family:var(--mono);font-size:1.2rem}
+textarea{width:100%;resize:vertical;line-height:1.5}
+.selfcheck{background:var(--panel2);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.model{border-left:4px solid var(--pri);padding-left:12px}
+.ck{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:4px 0}
+.ck input{width:24px;height:24px;min-height:0;flex:none;margin-top:1px}
+.mapwrap .worldmap{cursor:crosshair}
+.pin-hit{fill:transparent}
+.pin-dot{fill:var(--bad);stroke:var(--panel);stroke-width:3}
+.tgt{fill:var(--ok);opacity:.25;stroke:var(--ok);stroke-width:2}
+.tgl{font-family:var(--display);font-weight:800;font-size:15px;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.units{display:flex;gap:14px;flex-wrap:wrap}
+.units label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.92rem}
+.modes{display:flex;gap:8px;flex-wrap:wrap}
+.btn.mode{border-color:var(--line);background:var(--panel2)}
+.btn.mode.on{background:var(--ink);color:var(--bg)}
+.live{font-family:var(--mono);color:var(--ink);font-weight:700}
+/* Boss */
+.bosshead{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.bossbar{flex:1;min-width:200px;display:flex;flex-direction:column;gap:6px}
+.bb-label{display:flex;align-items:center;gap:8px;font-family:var(--display)}
+.hpbar{height:16px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.hpbar span{display:block;height:100%;background:linear-gradient(90deg,var(--boss),var(--bad));transition:width .5s}
+.hearts{display:flex;align-items:center;gap:6px}
+.h{width:22px;height:20px;display:inline-block;background:var(--line);clip-path:path("M11 19 L2 10 A5 5 0 0 1 11 4 A5 5 0 0 1 20 10 Z")}
+.h.on{background:var(--bad)}
+.jk{font-family:var(--mono);font-size:.85rem;margin-left:8px;color:var(--muted)}
+.bossintro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+@media (max-width:640px){.bossintro{grid-template-columns:1fr;justify-items:center}}
+.bossintro>div:last-child{display:flex;flex-direction:column;gap:12px}
+.rules{margin:0;padding-left:20px;display:grid;gap:6px}
+.bossbig.defeated .swirl{animation:spin 1.2s linear infinite;opacity:.4}
+/* Ergebnis */
+.result{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding:32px 20px}
+.bigstars{font-size:2.6rem;color:var(--gold);letter-spacing:6px}
+.stampin{animation:stampin .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stampin{from{transform:scale(2.2) rotate(-25deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
+.stamp .st-o{fill:none;stroke:var(--z);stroke-width:4}
+.stamp .st-i{fill:color-mix(in srgb,var(--z) 18%,transparent);stroke:var(--z);stroke-width:1.5;stroke-dasharray:3 3}
+.stamp .st-t{font-family:var(--display);font-weight:800;font-size:11px;fill:var(--ink);letter-spacing:1px}
+.stamp .st-n{font-family:var(--display);font-weight:800;font-size:22px;fill:var(--ink)}
+.stamp .st-s{font-family:var(--mono);font-size:8px;fill:var(--muted)}
+.passgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.passslot{aspect-ratio:1/1.1;max-width:100%;border:2px dashed var(--line);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px;color:var(--muted)}
+.passslot.has{border-style:solid;background:var(--panel)}
+.passslot.has .stamp{transform:rotate(-8deg)}
+.passslot small{color:var(--gold)}
+/* Tagebuch / Eltern */
+.dlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dlist li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.dz,.pz{font-size:.78rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.dz::before,.pz::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--z)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column}
+.kpi b{font-family:var(--display);font-size:1.8rem;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:.9rem}
+.ptable{display:grid;gap:10px;margin-top:12px}
+.prow{display:grid;grid-template-columns:150px minmax(80px,1fr) minmax(0,1.3fr);gap:12px;align-items:center}
+@media (max-width:640px){.prow{grid-template-columns:1fr}}
+.pbar{height:12px;border-radius:6px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+.pbar i{display:block;height:100%}
+.pv{font-family:var(--mono);font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.advice{margin-top:14px;background:var(--hint);color:var(--hintink);padding:10px 14px;border-radius:10px}
+.plist{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+section.card h3{margin-bottom:6px}
+section.card h4{margin-top:12px}
+.confirm{margin-top:12px;background:var(--badbg);padding:12px;border-radius:10px;display:flex;flex-direction:column;gap:8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;max-width:calc(100% - 32px);z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+/* ===== Lichtstrahl-Expedition: Farben und Optik-Szenen ===== */
+:root{
+  --bg:#eceef6; --panel:#fdfdff; --panel2:#f0f2fa; --ink:#181d3a; --muted:#585f80; --line:#d2d6e8;
+  --pri:#3d45b8; --pri-ink:#ffffff; --gold:#d99a00; --ok:#2c8547; --okbg:#e1f2e5; --bad:#c03d2c; --badbg:#fbe6e2;
+  --hint:#fff3d1; --hintink:#5e4500; --boss:#6a2c91; --sel:#e1e4fa; --locked:#b9bdd0;
+  --ray:#e08600; --lot:#2a74c9; --glass:rgba(70,155,215,.18); --glassline:#4a9ccf; --arc:#c2185b; --mirror:#363d5c;
+  --scbg:#f8f9fe; --scgrid:#e4e8f4; --ghost:#7a6cc9;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1024; --panel:#171a35; --panel2:#1e2242; --ink:#e6e8f6; --muted:#9aa0c4; --line:#2e335a;
+  --pri:#8f98ff; --pri-ink:#0d0f24; --gold:#f2b632; --ok:#5cc47a; --okbg:#16362a; --bad:#ff7d69; --badbg:#3c1f1b;
+  --hint:#3a3116; --hintink:#f5dc96; --boss:#c38bf0; --sel:#272d5c; --locked:#3c4166;
+  --ray:#ffc23d; --lot:#6db0ff; --glass:rgba(110,185,240,.16); --glassline:#6db8e8; --arc:#ff7fb0; --mirror:#c8cce6;
+  --scbg:#13162d; --scgrid:#22274a; --ghost:#a99cff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1024; --panel:#171a35; --panel2:#1e2242; --ink:#e6e8f6; --muted:#9aa0c4; --line:#2e335a;
+  --pri:#8f98ff; --pri-ink:#0d0f24; --gold:#f2b632; --ok:#5cc47a; --okbg:#16362a; --bad:#ff7d69; --badbg:#3c1f1b;
+  --hint:#3a3116; --hintink:#f5dc96; --boss:#c38bf0; --sel:#272d5c; --locked:#3c4166;
+  --ray:#ffc23d; --lot:#6db0ff; --glass:rgba(110,185,240,.16); --glassline:#6db8e8; --arc:#ff7fb0; --mirror:#c8cce6;
+  --scbg:#13162d; --scgrid:#22274a; --ghost:#a99cff; color-scheme:dark}
+
+/* Karte (Nachtszene, immer dunkel) */
+.mapcard{padding:0;overflow:hidden;background:#0b0e26;border-color:#232850}
+.nightmap{width:100%;height:auto;display:block;touch-action:manipulation}
+.nm-path{fill:none;stroke:#3a4070;stroke-width:5;stroke-linecap:round;stroke-dasharray:2 10}
+.nm-lit{fill:none;stroke:#ffd15c;stroke-width:4;stroke-linecap:round;filter:url(#glow)}
+.nm-st{cursor:pointer}
+.nm-st.locked{cursor:not-allowed}
+.nm-lab{font-family:var(--display);font-weight:800;font-size:15px;fill:#e9ebff;paint-order:stroke;stroke:#0b0e26;stroke-width:5px}
+.nm-sub{font-family:var(--mono);font-size:12px;fill:#ffd15c;paint-order:stroke;stroke:#0b0e26;stroke-width:4px}
+.nm-pulse{fill:none;stroke:#ffd15c;stroke-width:3;animation:pulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.maphint{padding:10px 16px 14px;color:#b9bedf;font-size:.95rem;margin:0}
+.lumo{animation:bob 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.beam{animation:beam 6s linear infinite;transform-origin:860px 128px}
+@keyframes beam{from{transform:rotate(-25deg)}50%{transform:rotate(25deg)}to{transform:rotate(-25deg)}}
+
+/* Kristalle */
+.crystal .cr-f{stroke:#0b0e26;stroke-width:1.2;stroke-linejoin:round}
+.crystal .cr-n{font-family:var(--display);font-weight:800;fill:#14183a}
+.stnum.cr{background:none;width:52px;height:52px}
+.ststars{white-space:nowrap}
+
+/* Optik-Szenen */
+.scene{width:100%;height:auto;display:block;background:var(--scbg);border-radius:12px;border:1px solid var(--line)}
+.scene.live{touch-action:none;cursor:crosshair}
+.sc-grid{stroke:var(--scgrid);stroke-width:1}
+.ray{stroke:var(--ray);stroke-width:3.5;stroke-linecap:round;fill:none}
+.ray-ah{fill:var(--ray)}
+.ray.faint{opacity:.45;stroke-width:2.5} .ray.faint-ah{fill:var(--ray);opacity:.45}
+.ray.ok{stroke:var(--ok);stroke-dasharray:8 6} .ray.ok-ah{fill:var(--ok)}
+.ray.bad{stroke:var(--bad)} .ray.bad-ah{fill:var(--bad)}
+.ray.user{stroke:var(--pri)} .ray.user-ah{fill:var(--pri)}
+.ext{stroke:var(--ray);stroke-width:2;stroke-dasharray:6 6;fill:none;opacity:.9}
+.lot{stroke:var(--lot);stroke-width:2;stroke-dasharray:7 5}
+.axis{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 4}
+.mirror{stroke:var(--mirror);stroke-width:5;stroke-linecap:round}
+.mirror.sel{stroke:var(--pri);stroke-width:7}
+.hatch{stroke:var(--muted);stroke-width:1.5}
+.glass{fill:var(--glass);stroke:var(--glassline);stroke-width:2}
+.border{stroke:var(--ink);stroke-width:2.5}
+.arc{fill:none;stroke:var(--arc);stroke-width:2.5}
+.arc.b{stroke:var(--lot)}
+.arc.bad{stroke:var(--bad)}
+.alab{font-family:var(--body);font-size:16px;font-weight:700;fill:var(--arc);paint-order:stroke;stroke:var(--scbg);stroke-width:4px}
+.alab.b{fill:var(--lot)}
+.slab{font-family:var(--body);font-size:15px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--scbg);stroke-width:4px}
+.slab.m{fill:var(--muted);font-weight:400;font-size:13px}
+.mat{font-family:var(--display);font-weight:800;font-size:18px;fill:var(--muted);opacity:.8}
+.nummark circle{fill:var(--ink)} .nummark text{fill:var(--scbg);font-family:var(--display);font-weight:800;font-size:14px}
+.prot{fill:rgba(140,150,200,.07);stroke:var(--muted);stroke-width:1}
+.tick{stroke:var(--muted);stroke-width:1}
+.tick.m{stroke-width:1.4} .tick.l{stroke:var(--ink);stroke-width:1.6}
+.tlab{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.tlab.in{font-size:8.5px;opacity:.85}
+.handle{fill:var(--gold);stroke:var(--scbg);stroke-width:3;cursor:grab}
+.handle-ring{fill:none;stroke:var(--gold);stroke-width:2;stroke-dasharray:4 4;opacity:.8}
+.target .tg{fill:#7fd1ff;stroke:#2a74c9;stroke-width:2}
+.target.hit .tg{fill:#ffd15c;stroke:#e08600}
+.target.hit{filter:drop-shadow(0 0 8px #ffd15c)}
+.wall{fill:var(--mirror);opacity:.85}
+.src{fill:var(--mirror)}
+.src-glow{fill:var(--ray)}
+.eye{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+.eye-p{fill:var(--ink)}
+.candle-b{fill:#f4efe0;stroke:var(--ink);stroke-width:1.5}
+.flame{fill:#ffb020;stroke:#e06a00;stroke-width:1}
+.ghostc .candle-b{fill:none;stroke:var(--ghost);stroke-dasharray:4 3;stroke-width:2}
+.ghostc .flame{fill:none;stroke:var(--ghost);stroke-dasharray:3 2;stroke-width:2}
+.ghostc{cursor:grab}
+.ghostc.ok .candle-b,.ghostc.ok .flame{stroke:var(--ok)}
+.dropline{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4}
+.pt{fill:var(--ink)}
+.ptl{font-family:var(--display);font-weight:800;font-size:15px;fill:var(--ink)}
+.lbox{fill:var(--mirror)}
+.plot-ax{stroke:var(--ink);stroke-width:2}
+.plot-dot{fill:var(--pri);stroke:var(--scbg);stroke-width:2.5}
+.plot-dot.err{fill:var(--bad)}
+.plot-dot.ok{fill:var(--ok)}
+.plot-col{fill:transparent}
+.plot-line{fill:none;stroke:var(--pri);stroke-width:2.5;stroke-linejoin:round}
+.plot-guide{stroke:var(--pri);stroke-width:1;stroke-dasharray:2 3;opacity:.6}
+.figwrap{display:flex;flex-direction:column;gap:8px;min-width:0}
+.figcap{font-size:.85rem;color:var(--muted)}
+.scenewrap{display:flex;flex-direction:column;gap:10px}
+.ctrls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ctrls .live{font-size:1.05rem}
+input[type=range]{flex:1;min-width:180px;accent-color:var(--pri);min-height:40px;padding:0;background:none;border:0}
+.labtab{border-collapse:collapse;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.labtab th,.labtab td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.labtab input{width:84px;min-height:42px;text-align:center;font-family:var(--mono);font-size:1.05rem;padding:6px}
+.labtab input.wrong{border-color:var(--bad);background:var(--badbg)}
+.labtab input.right{border-color:var(--ok);background:var(--okbg)}
+.datatab{border-collapse:collapse;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.9rem}
+.datatab th,.datatab td{border:1px solid var(--line);padding:5px 9px;text-align:center}
+.datatab th{text-align:left;font-family:var(--body);font-weight:700}
+.tablewrap{overflow-x:auto}
+/* Lückentext */
+.gaptext{font-size:1.1rem;line-height:2.4;max-width:70ch}
+.gap{font:inherit;display:inline-block;min-width:110px;min-height:40px;padding:2px 12px;margin:0 2px;border:0;border-bottom:3px solid var(--muted);background:var(--panel2);border-radius:8px 8px 0 0;color:var(--ink);cursor:pointer;vertical-align:baseline;line-height:1.5}
+.gap.sel{border-bottom-color:var(--gold);background:var(--hint);color:var(--hintink)}
+.gap.filled{border-bottom-color:var(--pri);font-weight:700}
+.gap.right{border-bottom-color:var(--ok);background:var(--okbg)}
+.gap.wrong{border-bottom-color:var(--bad);background:var(--badbg)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:var(--panel2);border-radius:12px}
+.bank .chip.used{opacity:.3}
+/* Auswertung */
+.report{display:flex;flex-direction:column;gap:14px;text-align:left}
+.rep-top{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.rep-grade{width:120px;height:120px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--sel);border:4px solid var(--pri);flex:none}
+.rg-n{font-family:var(--display);font-weight:800;font-size:3.2rem;line-height:1;color:var(--pri)}
+.rg-w{font-size:.85rem;color:var(--muted)}
+.rep-sum{flex:1;min-width:240px;display:flex;flex-direction:column;gap:6px}
+.rep-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.rep-cols>div{background:var(--panel2);border-radius:12px;padding:14px}
+.replist{margin:6px 0 0;padding-left:0;list-style:none;display:grid;gap:6px}
+.replist li{display:flex;gap:8px;align-items:baseline}
+.replist.good li::before{content:"✓";color:var(--ok);font-weight:700}
+.replist.bad li::before{content:"!";color:var(--bad);font-weight:700}
+.reptips{margin:0;padding-left:22px;display:grid;gap:10px}
+.reptips .linkbtn{padding:0 4px;color:var(--pri)}
+/* Boss */
+.shadowlord .sl-body{fill:#2a1640}
+.shadowlord .sl-eye{fill:#ffd15c}
+.bossbig.defeated .shadowlord{animation:fade 1.5s ease forwards}
+@keyframes fade{to{opacity:.15;transform:scale(.8)}}
+.story-box{background:linear-gradient(135deg,#141838,#24184a);color:#e8e9ff;border-radius:var(--r);padding:18px 20px;display:flex;gap:16px;align-items:center}
+.story-box p{max-width:70ch}
+.story-box .lumo-s{flex:none}
+@media (max-width:560px){.story-box{flex-direction:column;align-items:flex-start}}
+.lk-fig{padding:12px 18px 0}
+.lk-fig .scene{max-width:420px}
+.bank .chip{width:auto;flex:0 0 auto;min-height:44px}
+</style>
+<main id="app"></main>
+<script>
+/* ============ GEOMETRIE ============ */
+const DEG = Math.PI / 180;
+const P = (x, y) => ({ x, y });
+const vadd = (a, b) => P(a.x + b.x, a.y + b.y), vsub = (a, b) => P(a.x - b.x, a.y - b.y), vmul = (a, k) => P(a.x * k, a.y * k);
+const vdot = (a, b) => a.x * b.x + a.y * b.y, vcross = (a, b) => a.x * b.y - a.y * b.x, vlen = a => Math.hypot(a.x, a.y);
+const vnorm = a => { const l = vlen(a) || 1; return P(a.x / l, a.y / l); };
+const fromAng = d => P(Math.cos(d * DEG), Math.sin(d * DEG)); // SVG-Winkel: 0 = rechts, 90 = nach unten
+const angOf = v => Math.atan2(v.y, v.x) / DEG;
+const N_GLAS = 1.5;
+const snell = (a, n1, n2) => { const s = n1 * Math.sin(a * DEG) / n2; return s >= 1 ? null : Math.asin(s) / DEG; };
+const trueBeta = (kind, a) => kind === "refl" ? a : kind === "l2g" ? snell(a, 1, N_GLAS) : snell(a, N_GLAS, 1);
+const f1 = n => Math.round(n * 10) / 10;
+const fdeg = n => String(Math.round(n * 10) / 10).replace(".", ",") + "°";
+
+/* ============ ZEICHEN-BAUSTEINE ============ */
+const ln = (a, b, cls, extra = "") => `<line x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" class="${cls}" ${extra}/>`;
+function ah(a, b, cls, at = 0.55) {
+  const d = vnorm(vsub(b, a)), n = P(-d.y, d.x), m = vadd(a, vmul(vsub(b, a), at)), s = 10;
+  const tip = vadd(m, vmul(d, s)), l = vadd(m, vmul(n, s * 0.62)), r = vsub(m, vmul(n, s * 0.62));
+  return `<polygon points="${f1(tip.x)},${f1(tip.y)} ${f1(l.x)},${f1(l.y)} ${f1(r.x)},${f1(r.y)}" class="${cls}"/>`;
+}
+const ray = (a, b, mod = "") => ln(a, b, "ray " + mod) + ah(a, b, "ray-ah" + (mod ? " " + mod + "-ah" : ""));
+function arc(c, a1, a2, r, cls = "arc") {
+  const d = ((a2 - a1) % 360 + 540) % 360 - 180;
+  const p1 = vadd(c, vmul(fromAng(a1), r)), p2 = vadd(c, vmul(fromAng(a1 + d), r));
+  return `<path d="M${f1(p1.x)} ${f1(p1.y)} A${r} ${r} 0 0 ${d > 0 ? 1 : 0} ${f1(p2.x)} ${f1(p2.y)}" class="${cls}"/>`;
+}
+function arcLab(c, a1, a2, r, txt, cls = "alab") {
+  const d = ((a2 - a1) % 360 + 540) % 360 - 180, m = vadd(c, vmul(fromAng(a1 + d / 2), r));
+  return `<text x="${f1(m.x)}" y="${f1(m.y + 5)}" text-anchor="middle" class="${cls}">${txt}</text>`;
+}
+function mirrorSeg(a, b, back, cls = "mirror") {
+  // back: Einheitsvektor zur Rückseite (dort wird schraffiert)
+  const d = vsub(b, a), L = vlen(d), u = vnorm(d); let h = "";
+  for (let s = 6; s < L - 2; s += 11) { const p = vadd(a, vmul(u, s)); h += ln(p, vadd(p, vadd(vmul(back, 9), vmul(u, -6))), "hatch"); }
+  return h + ln(a, b, cls);
+}
+const txt = (x, y, s, cls = "slab", anchor = "middle") => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${anchor}" class="${cls}">${s}</text>`;
+const num = (p, n) => `<g class="nummark"><circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="13"/><text x="${f1(p.x)}" y="${f1(p.y + 5)}" text-anchor="middle">${n}</text></g>`;
+function grid(W, H, s = 20) { let g = ""; for (let x = s; x < W; x += s) g += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" class="sc-grid"/>`; for (let y = s; y < H; y += s) g += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" class="sc-grid"/>`; return g; }
+const svgWrap = (W, H, inner, cls = "scene", extra = "") => `<svg viewBox="0 0 ${W} ${H}" class="${cls}" ${extra} role="img">${inner}</svg>`;
+
+/* Winkelmesser. mode "lot": 0° am Lot (lotAng), bis 90° zur Fläche; full = ganzer Kreis. mode "base": Geodreieck-Skala an der Grundlinie. */
+function protractor(c, r, lotAng, mode = "lot", full = false) {
+  let g = "";
+  if (mode === "lot") {
+    g += full ? `<circle cx="${c.x}" cy="${c.y}" r="${r}" class="prot"/>` : `<path d="M${f1(c.x + r * Math.cos((lotAng - 90) * DEG))} ${f1(c.y + r * Math.sin((lotAng - 90) * DEG))} A${r} ${r} 0 0 1 ${f1(c.x + r * Math.cos((lotAng + 90) * DEG))} ${f1(c.y + r * Math.sin((lotAng + 90) * DEG))} Z" class="prot"/>`;
+    const lots = full ? [lotAng, lotAng + 180] : [lotAng];
+    for (const L of lots) for (let k = -90; k <= 90; k++) {
+      if (full && Math.abs(k) === 90 && L !== lotAng) continue;
+      const a = L + k, len = k % 10 === 0 ? 12 : k % 5 === 0 ? 8 : 4, u = fromAng(a);
+      g += ln(vadd(c, vmul(u, r)), vadd(c, vmul(u, r - len)), "tick" + (k % 10 === 0 ? " l" : k % 5 === 0 ? " m" : ""));
+      if (k % 10 === 0) { const p = vadd(c, vmul(u, r + 11)); g += `<text x="${f1(p.x)}" y="${f1(p.y + 3.5)}" text-anchor="middle" class="tlab">${Math.abs(k)}</text>`; }
+    }
+  } else {
+    // Grundlinie entlang baseAng (= lotAng - 90), Skala 0..180 außen, innen gegenläufig
+    const b0 = lotAng - 90;
+    g += `<path d="M${f1(c.x + r * Math.cos(b0 * DEG))} ${f1(c.y + r * Math.sin(b0 * DEG))} A${r} ${r} 0 0 1 ${f1(c.x - r * Math.cos(b0 * DEG))} ${f1(c.y - r * Math.sin(b0 * DEG))} Z" class="prot"/>`;
+    for (let k = 0; k <= 180; k++) {
+      const a = b0 + k, len = k % 10 === 0 ? 12 : k % 5 === 0 ? 8 : 4, u = fromAng(a);
+      g += ln(vadd(c, vmul(u, r)), vadd(c, vmul(u, r - len)), "tick" + (k % 10 === 0 ? " l" : k % 5 === 0 ? " m" : ""));
+      if (k % 10 === 0) {
+        const p = vadd(c, vmul(u, r + 11)), q = vadd(c, vmul(u, r - 22));
+        g += `<text x="${f1(p.x)}" y="${f1(p.y + 3.5)}" text-anchor="middle" class="tlab">${k}</text>`;
+        if (k > 0 && k < 180) g += `<text x="${f1(q.x)}" y="${f1(q.y + 3)}" text-anchor="middle" class="tlab in">${180 - k}</text>`;
+      }
+    }
+  }
+  return g;
+}
+
+/* Kerze: Fuß bei (x,y), Flammenspitze bei y-h */
+function candle(x, y, h = 100, cls = "") {
+  const w = 22, fl = 26, top = y - h + fl;
+  return `<g class="${cls}"><rect x="${x - w / 2}" y="${top}" width="${w}" height="${y - top}" rx="3" class="candle-b"/>
+    <path d="M${x} ${y - h} C${x + 10} ${y - h + 12} ${x + 9} ${top - 2} ${x} ${top - 2} C${x - 9} ${top - 2} ${x - 10} ${y - h + 12} ${x} ${y - h} Z" class="flame"/></g>`;
+}
+function eye(x, y, dir = 1) {
+  return `<g><path d="M${x - 22 * dir} ${y} Q${x} ${y - 18} ${x + 18 * dir} ${y} Q${x} ${y + 18} ${x - 22 * dir} ${y} Z" class="eye"/><circle cx="${x + 4 * dir}" cy="${y}" r="6.5" class="eye-p"/></g>`;
+}
+function crystalShape(x, y, s, cls = "tg") {
+  return `<path d="M${x} ${y - s} L${x + s * 0.7} ${y - s * 0.25} L${x + s * 0.45} ${y + s} L${x - s * 0.45} ${y + s} L${x - s * 0.7} ${y - s * 0.25} Z" class="${cls}"/><path d="M${x - s * 0.7} ${y - s * 0.25} L${x} ${y + s * 0.05} L${x + s * 0.7} ${y - s * 0.25} M${x} ${y + s * 0.05} L${x} ${y + s}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1.2"/>`;
+}
+
+/* ============ FIGUREN (statisch) ============ */
+const FIG = {
+  /* Reflexion am Spiegel: a = Einfallswinkel, a2 = gezeichneter Reflexionswinkel, err = "surface" | "unequal" | "arrows" */
+  refl(o) {
+    const W = 600, H = 330, c = P(300, 270), L = 210, a = o.a, a2 = o.a2 ?? a;
+    const pin = vadd(c, vmul(fromAng(-90 - a), L)), pout = vadd(c, vmul(fromAng(-90 + a2), L));
+    let g = grid(W, H) + mirrorSeg(P(70, c.y), P(530, c.y), P(0, 1));
+    if (!o.nolot) g += ln(P(c.x, c.y), P(c.x, 40), "lot") + (o.labels ? txt(c.x + 4, 34, "Lot", "slab m", "start") : "");
+    g += o.err === "arrows" ? ray(c, pin) + ray(pout, c) : ray(pin, c) + ray(c, pout);
+    if (o.err === "surface") {
+      g += arc(c, 180, -90 - a, 52) + arcLab(c, 180, -90 - a, 74, `${90 - a}°`) + arc(c, 0, -90 + a2, 52) + arcLab(c, 0, -90 + a2, 74, `${90 - a2}°`);
+    } else if (o.vals !== false) {
+      const s1 = o.hide ? "?" : o.sym ? "α" : `${a}°`, s2 = o.hide2 ? "?" : o.sym ? "α'" : `${a2}°`;
+      if (!o.only || o.only === 1) g += arc(c, -90, -90 - a, 58) + arcLab(c, -90, -90 - a, 82, s1);
+      if (!o.only || o.only === 2) g += arc(c, -90, -90 + a2, 50, "arc b") + arcLab(c, -90, -90 + a2, 74, s2, "alab b");
+    }
+    if (o.prot) g += protractor(c, 150, -90, o.prot);
+    if (o.labels) g += txt(pin.x - 6, pin.y + 22, "einfallender Strahl", "slab m", "start") + txt(pout.x + 6, pout.y + 22, "reflektierter Strahl", "slab m", "end") + txt(80, c.y - 10, "Spiegel", "slab m", "start");
+    return svgWrap(W, H, g);
+  },
+  /* Brechung an ebener Grenzfläche. dir "l2g" (oben Luft) oder "g2l" (oben Glas). b überschreibt den gezeichneten Brechungswinkel. */
+  refr(o) {
+    const W = 600, H = 360, c = P(300, 180), L = 165, a = o.a, dir = o.dir || "l2g";
+    const b = o.b ?? trueBeta(dir, a);
+    const pin = vadd(c, vmul(fromAng(-90 - a), L)), pout = vadd(c, vmul(fromAng(90 - b), L)), prefl = vadd(c, vmul(fromAng(-90 + a), L * 0.75));
+    let g = (dir === "l2g" ? `<rect x="0" y="${c.y}" width="${W}" height="${H - c.y}" class="glass"/>` : `<rect x="0" y="0" width="${W}" height="${c.y}" class="glass"/>`) + ln(P(0, c.y), P(W, c.y), "border");
+    if (o.mat !== false) g += txt(30, 40, dir === "l2g" ? "Luft" : "Glas", "mat", "start") + txt(30, H - 22, dir === "l2g" ? "Glas" : "Luft", "mat", "start");
+    g += ln(P(c.x, 20), P(c.x, H - 20), "lot");
+    if (o.orig) g += ln(c, vadd(c, vmul(fromAng(90 - a), L)), "ext");
+    g += ray(pin, c) + ray(c, pout);
+    if (o.part !== false) g += ray(c, prefl, "faint");
+    if (o.nums) g += arc(c, -90, -90 - a, 56) + arc(c, 90, 90 - b, 56, "arc b");
+    if (o.vals !== false) g += arc(c, -90, -90 - a, 56) + arcLab(c, -90, -90 - a, 80, o.sym ? "α" : o.hideA ? "?" : `${a}°`) + arc(c, 90, 90 - b, 56, "arc b") + arcLab(c, 90, 90 - b, 80, o.sym ? "β" : o.hideB ? "?" : `${Math.round(b)}°`, "alab b");
+    if (o.nums) {
+      const m = o.nums; // Zuordnung Nummer -> Ort
+      const spots = {
+        lot: P(c.x + 20, 34), ein: vadd(vadd(c, vmul(fromAng(-90 - a), L * 0.85)), P(-24, 6)), gebr: vadd(vadd(c, vmul(fromAng(90 - b), L * 0.85)), P(24, -4)), refl: vadd(vadd(c, vmul(fromAng(-90 + a), L * 0.62)), P(24, 4)),
+        alpha: vadd(c, vmul(fromAng(-90 - a / 2), Math.max(82, 32 / Math.sin(a / 2 * DEG)))), beta: vadd(c, vmul(fromAng(90 - b / 2), Math.max(82, 32 / Math.sin(b / 2 * DEG)))), grenz: P(520, c.y - 18), oben: P(520, 50), unten: P(520, H - 40)
+      };
+      for (const [k, n] of Object.entries(m)) g += num(spots[k], n);
+    }
+    return svgWrap(W, H, g);
+  },
+  /* Halbkreiskörper wie auf dem Arbeitsblatt 2B */
+  half(o) {
+    const W = 600, H = 340, c = P(330, 170), R = 115, a = o.a, dir = o.dir || "g2l";
+    const body = dir === "g2l" ? `<path d="M${c.x} ${c.y - R} A${R} ${R} 0 0 0 ${c.x} ${c.y + R} Z" class="glass"/>` : `<path d="M${c.x} ${c.y - R} A${R} ${R} 0 0 1 ${c.x} ${c.y + R} Z" class="glass"/>`;
+    const pin = vadd(c, vmul(fromAng(180 + a), 230));
+    let g = body + ln(P(c.x, c.y - R), P(c.x, c.y + R), "border") + ln(P(40, c.y), P(W - 40, c.y), "axis");
+    g += ray(pin, c);
+    if (o.show) { const b = trueBeta(dir, a); g += ray(c, vadd(c, vmul(fromAng(b), 220))) + ray(c, vadd(c, vmul(fromAng(180 - a), 150)), "faint"); }
+    g += arc(c, 180, 180 + a, 60) + arcLab(c, 180, 180 + a, 84, `${a}°`);
+    return svgWrap(W, H, g);
+  },
+  /* Spiegelbild einer Kerze (wie Arbeitsblatt Spiegelbilder B1) */
+  candle(o = {}) {
+    const W = 600, H = 340, mx = 300, T = P(190, 170), T2 = P(410, 170), E = P(95, 70);
+    let g = grid(W, H) + mirrorSeg(P(mx, 30), P(mx, 320), P(1, 0)) + candle(190, 290, 120) + candle(410, 290, 120, "ghostc") + eye(E.x, E.y, -1);
+    for (const dy of [-9, 9]) {
+      const e = P(E.x + 12, E.y + dy), s = (mx - T2.x) / (e.x - T2.x), M = P(mx, T2.y + s * (e.y - T2.y));
+      g += ray(T, M) + ray(M, e) + (o.noext ? "" : ln(M, T2, "ext"));
+    }
+    g += txt(190, 318, "Kerze", "slab m") + txt(410, 318, "Spiegelbild", "slab m") + txt(mx + 8, 24, "Spiegel", "slab m", "start") + txt(E.x, E.y - 26, "Beobachter", "slab m");
+    return svgWrap(W, H, g);
+  },
+  /* 90°-Winkelspiegel: mode "setup" | "images" | "ray" */
+  corner(o) {
+    const W = 600, H = 360, O = P(330, 230);
+    let g = grid(W, H) + mirrorSeg(P(O.x, 30), O, P(1, 0)) + mirrorSeg(P(90, O.y), O, P(0, 1));
+    const F = (x, y, sx, sy, cls) => `<g transform="translate(${x} ${y}) scale(${sx} ${sy})" class="${cls}"><path d="M-12 26 L-12 -26 L16 -26 M-12 -2 L10 -2" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    if (o.mode !== "ray") {
+      g += `<g style="stroke:var(--pri)">${F(250, 150, 1, 1, "")}</g>`;
+      if (o.mode === "images") g += `<g style="stroke:var(--ghost);opacity:.6">${F(410, 150, -1, 1, "")}${F(250, 310, 1, -1, "")}${F(410, 310, -1, -1, "")}</g>` + txt(410, 205, "Bild 1", "slab m") + txt(250, 356, "Bild 2", "slab m") + txt(470, 356, "Bild 3 (doppelt gespiegelt)", "slab m");
+    } else {
+      const a = o.a, P1 = P(O.x, 110), d = fromAng(a), d1 = P(-d.x, d.y), t = (O.y - P1.y) / d1.y, P2 = vadd(P1, vmul(d1, t)), d2 = P(d1.x, -d1.y);
+      g += ray(vsub(P1, vmul(d, 230)), P1) + ray(P1, P2) + ray(P2, vadd(P2, vmul(d2, 230)));
+      g += ln(P1, P(P1.x - 90, P1.y), "lot") + ln(P2, P(P2.x, P2.y - 80), "lot");
+      g += arc(P1, 180, 180 + a, 46) + arcLab(P1, 180, 180 + a, 66, `${a}°`) + arc(P2, -90, angOf(P(-d1.x, -d1.y)), 42, "arc b") + arcLab(P2, -90, angOf(P(-d1.x, -d1.y)), 62, "?", "alab b");
+    }
+    return svgWrap(W, H, g);
+  },
+  bundles() {
+    const W = 600, H = 220; let g = "";
+    const box = (x, lab) => `<rect x="${x + 6}" y="6" width="${188}" height="${H - 12}" rx="10" fill="none" stroke="var(--line)"/>` + txt(x + 100, 30, lab, "ptl");
+    g += box(0, "A") + box(200, "B") + box(400, "C");
+    for (const y of [70, 110, 150]) g += ray(P(30, y), P(175, y));
+    const s = P(225, 115); g += `<circle cx="${s.x}" cy="${s.y}" r="7" class="src-glow"/>`;
+    for (const y of [55, 115, 175]) g += ray(s, P(375, y));
+    const k = P(575, 115); for (const y of [55, 115, 175]) g += ray(P(425, y), k);
+    return svgWrap(W, H, g);
+  },
+  /* Messkurve (Pauls Werte) */
+  diag(o) {
+    const pts = o.pts, ymax = o.ymax || 50, W = 600, H = 340, x0 = 70, y0 = 290, sx = 5, sy = 240 / ymax;
+    let g = grid(W, H, 25);
+    g += ln(P(x0, y0), P(x0 + 92 * sx, y0), "plot-ax") + ln(P(x0, y0), P(x0, y0 - ymax * sy - 10), "plot-ax");
+    for (let v = 10; v <= 90; v += 10) g += txt(x0 + v * sx, y0 + 18, v + "°", "tlab");
+    for (let v = 10; v <= ymax; v += 10) g += txt(x0 - 8, y0 - v * sy + 4, v + "°", "tlab", "end");
+    g += txt(x0 + 92 * sx, y0 - 10, o.xl || "α (Luft)", "slab m", "end") + txt(x0 + 8, y0 - ymax * sy - 14, o.yl || "β (Glas)", "slab m", "start");
+    g += `<polyline points="${pts.map(p => `${x0 + p[0] * sx},${y0 - p[1] * sy}`).join(" ")}" class="plot-line"/>` + pts.map(p => `<circle cx="${x0 + p[0] * sx}" cy="${y0 - p[1] * sy}" r="5" class="plot-dot"/>`).join("");
+    return svgWrap(W, H, g);
+  }
+};
+function figBlock(t) {
+  if (!t.fig) return "";
+  if (t.fig.k === "table") return `<div class="figwrap"><div class="tablewrap"><table class="datatab"><tbody>${t.fig.rows.map(r => `<tr><th>${esc(r[0])}</th>${r.slice(1).map(c => `<td>${esc(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${t.fig.cap ? `<p class="figcap">${esc(t.fig.cap)}</p>` : ""}</div>`;
+  return `<div class="figwrap">${FIG[t.fig.k](t.fig)}${t.fig.cap ? `<p class="figcap">${esc(t.fig.cap)}</p>` : ""}</div>`;
+}
+const hasFig = t => !!t.fig;
+/* ============ STATIONEN ============ */
+const PAUL_L2G = [[0, 0], [15, 10], [30, 20], [45, 30], [60, 35], [75, 41]];
+const G2L = [[0, 0], [10, 15], [20, 31], [30, 49], [40, 75]];
+const STATIONS = {
+quelle: {
+  name:"Die Lichtquelle", zone:"Aufwärmen: Wie sich Licht ausbreitet", place:"Werkstatt des Lichtlotsen", color:"#f2b632", round:5,
+  intro:"Hier beginnt alles. Lumo, der letzte Lichtstrahl, ist gerade erst aus der Lampe geschlüpft. Bevor ihr losreist, zeigst du ihm, wie Licht sich überhaupt bewegt und warum wir Dinge sehen können.",
+  fig:{k:"bundles", cap:"A: paralleles, B: auseinanderlaufendes, C: zusammenlaufendes Lichtbündel"},
+  card:{
+    "Lichtquellen":"Selbstleuchtende Körper senden selbst Licht aus (Sonne, Kerzenflamme, Lampe). Beleuchtete Körper werfen nur Licht zurück, das auf sie fällt (Mond, Buch, Spiegel).",
+    "Ausbreitung":"Licht breitet sich von der Lichtquelle aus geradlinig in alle Richtungen aus. Deshalb gibt es scharfe Schatten und man kann nicht um die Ecke sehen.",
+    "Lichtbündel":"Licht, das z. B. durch eine Blende fällt. Es kann parallel, auseinanderlaufend oder zusammenlaufend sein. Von jedem Punkt einer Kerzenflamme geht ein auseinanderlaufendes Lichtbündel aus.",
+    "Lichtstrahl":"Ein Modell: Wir zeichnen den Weg des Lichts als gerade Linie mit Pfeil. Der Pfeil zeigt, in welche Richtung das Licht läuft.",
+    "Sehen":"Wir sehen einen Gegenstand nur, wenn Licht von ihm in unser Auge gelangt. Das Auge ist der Empfänger."
+  },
+  tasks:[
+    {t:"mc",l:1,q:"Wie breitet sich Licht aus?",o:["Geradlinig, von der Lichtquelle aus in alle Richtungen","In Wellenlinien um Hindernisse herum","Nur nach oben, wie warme Luft","Nur dorthin, wo jemand hinschaut"],
+      h:["Denk an Schatten: Warum haben sie so klare Ränder?","Sonnenstrahlen, die durch eine Wolkenlücke fallen, sehen aus wie gerade Streifen."],e:"Licht breitet sich geradlinig aus, und zwar von der Quelle aus in alle Richtungen."},
+    {t:"multi",l:1,q:"Welche dieser Körper sind selbstleuchtende Lichtquellen?",o:["Die Sonne","Eine brennende Kerze","Eine eingeschaltete Taschenlampe","Der Mond","Ein Spiegel","Eine Buchseite"],a:[0,1,2],
+      h:["Selbstleuchtend heißt: Der Körper erzeugt das Licht selbst.","Der Mond leuchtet nur, weil die Sonne ihn anstrahlt."],e:"Sonne, Kerze und Taschenlampe erzeugen Licht. Mond, Spiegel und Buch werden nur beleuchtet und werfen Licht zurück."},
+    {t:"mc",l:2,q:"Warum kannst du ein Buch auf dem Tisch sehen?",o:["Licht der Lampe fällt auf das Buch, wird zurückgeworfen und gelangt in dein Auge","Aus deinen Augen kommen Sehstrahlen, die das Buch abtasten","Das Buch leuchtet selbst ein bisschen","Die Luft trägt das Bild des Buches zu dir"],
+      h:["Was passiert, wenn du im völlig dunklen Raum bist?","Das Auge ist ein Empfänger, kein Sender."],e:"Sehen funktioniert nur, wenn Licht vom Gegenstand ins Auge gelangt."},
+    {t:"match",l:1,q:"Ordne jedem Begriff die passende Erklärung zu.",p:[["Lichtquelle","sendet selbst Licht aus"],["beleuchteter Körper","wirft auftreffendes Licht zurück"],["Lichtbündel","Licht, das durch eine Blende fällt und sich ausbreitet"],["Lichtstrahl","Modell: gerade Linie mit Pfeil für den Lichtweg"],["Empfänger","nimmt Licht auf, z. B. das Auge"]],
+      h:["Fang mit dem Begriff an, den du sicher weißt.","Der Lichtstrahl ist nur ein Modell zum Zeichnen."],e:"Diese Begriffe brauchst du in jeder Optik-Arbeit."},
+    {t:"match",l:2,q:"Welches Lichtbündel ist welches?",fig:{k:"bundles"},p:[["A","paralleles Lichtbündel"],["B","auseinanderlaufendes Lichtbündel"],["C","zusammenlaufendes Lichtbündel"]],
+      h:["Schau, ob die Strahlen den gleichen Abstand behalten.","Von einem Punkt (wie einer Flammenspitze) laufen die Strahlen auseinander."],e:"Von jedem Punkt einer Kerzenflamme geht ein auseinanderlaufendes Lichtbündel aus, wie bei B."},
+    {t:"mc",l:2,q:"Was ist ein Lichtstrahl in der Physik?",o:["Ein Modell: eine gerade Linie mit Pfeil, mit der man den Weg des Lichts zeichnet","Ein besonders dünner Laserstrahl, den es wirklich so gibt","Eine Linie, die man nur bei Sonnenschein sieht","Ein anderes Wort für Schatten"],
+      h:["Kann man einen unendlich dünnen Strahl wirklich herstellen?","Es geht ums Zeichnen in der Physik."],e:"Den Lichtstrahl gibt es nur als Modell. Er zeigt Richtung und Weg des Lichts."},
+    {t:"order",l:2,q:"Bringe die Schritte in die richtige Reihenfolge: So siehst du einen Apfel.",o:["Die Lampe sendet Licht aus.","Das Licht breitet sich geradlinig aus.","Das Licht trifft auf den Apfel.","Der Apfel wirft einen Teil des Lichts zurück.","Das Licht gelangt in dein Auge.","Das Gehirn macht daraus ein Bild."],
+      h:["Der Weg beginnt bei der Lichtquelle.","Am Ende steht das Gehirn."],e:"Lichtquelle, Gegenstand, Auge, Gehirn: Das ist die Sehkette."},
+    {t:"multi",l:3,q:"Welche Beobachtungen zeigen, dass sich Licht geradlinig ausbreitet?",o:["Schatten haben scharfe Umrisse","Sonnenstrahlen durch eine Wolkenlücke sind gerade Streifen","Man kann nicht um eine Ecke sehen","Eine Kerze wärmt die Hand","Nachts ist es dunkel"],a:[0,1,2],
+      h:["Es geht nur um die Form des Lichtwegs.","Wärme und Tag/Nacht haben nichts mit der Richtung zu tun."],e:"Scharfe Schatten, gerade Lichtstreifen und 'nicht um die Ecke sehen' zeigen alle die geradlinige Ausbreitung."}
+  ]
+},
+spiegel: {
+  name:"Das Spiegelkabinett", zone:"Reflexion am ebenen Spiegel", place:"Saal der tausend Spiegel", color:"#9ec3e6", round:7,
+  intro:"Lumo landet in einem Saal voller Spiegel. Hier kommt nur weiter, wer das Reflexionsgesetz beherrscht. Dreh die Spiegel, miss Winkel und finde die Fehler, die der Schattenfürst in die Zeichnungen geschmuggelt hat.",
+  fig:{k:"refl", a:40, sym:true, labels:true},
+  card:{
+    "Reflexion":"Trifft Licht auf eine glatte Fläche wie einen Spiegel, wird es zurückgeworfen (reflektiert).",
+    "Lot":"Die Senkrechte auf dem Spiegel im Auftreffpunkt. Man zeichnet es gestrichelt.",
+    "Reflexionsgesetz":"Einfallswinkel = Reflexionswinkel (α = α'). Einfallender Strahl, Lot und reflektierter Strahl liegen in einer Ebene.",
+    "Winkel messen":"Beide Winkel werden immer zum Lot gemessen, nie zur Spiegelfläche! Liegt das Geodreieck am Spiegel an, musst du 90° minus abgelesenen Wert rechnen.",
+    "Senkrechter Einfall":"Trifft Licht senkrecht auf (α = 0°), wird es in sich selbst zurückgeworfen.",
+    "Glatt oder rau":"Glatte Flächen reflektieren gerichtet (Spiegelbild). Raue Flächen wie Papier streuen das Licht in alle Richtungen (diffuse Reflexion)."
+  },
+  tasks:[
+    {t:"mirror",l:1,must:true,ang:true,q:"Dreh den Spiegel so, dass Lumo den Lichtkristall trifft.",src:[60,300],mirrors:[{c:[330,110],len:130,th0:28}],target:[600,300],walls:[[300,220,60,160]],
+      h:["Zieh mit dem Finger rund um den Spiegel, dann dreht er sich. Mit den Knöpfen geht es gradgenau.","Beobachte die beiden Winkel am Lot: Sie sind immer gleich groß.","Der Kristall liegt genauso weit rechts unten wie die Lampe links unten. Der Spiegel muss also waagerecht liegen."],e:"Einfallswinkel und Reflexionswinkel sind gleich. Deshalb muss der Spiegel genau 'in der Mitte' stehen."},
+    {t:"mirror",l:2,q:"Lenke Lumo mit dem Spiegel zum Kristall. Diesmal ohne Winkelanzeige.",src:[60,80],mirrors:[{c:[440,80],len:120,th0:90}],target:[180,320],walls:[[200,140,40,90]],
+      h:["Das Lot im Auftreffpunkt muss genau in der Mitte zwischen einfallendem Strahl und Weg zum Kristall liegen.","Stell dir den Winkel zwischen 'zurück zur Lampe' und 'hin zum Kristall' vor. Das Lot halbiert ihn, der Spiegel steht senkrecht zum Lot."],e:"Das Lot halbiert den Winkel zwischen einfallendem und reflektiertem Strahl. Der Spiegel steht senkrecht dazu."},
+    {t:"mirror",l:3,q:"Zwei Spiegel, ein Kristall. Richte beide Spiegel aus.",src:[60,320],mirrors:[{c:[160,80],len:110,th0:0},{c:[560,150],len:110,th0:0}],target:[400,330],walls:[[290,200,60,180]],
+      h:["Tippe einen Spiegel an, um ihn auszuwählen. Stell zuerst den linken Spiegel so ein, dass der Strahl den rechten Spiegel trifft.","Dann den rechten Spiegel so drehen, dass der Strahl zum Kristall läuft.","Bei jedem Spiegel gilt: Einfallswinkel = Reflexionswinkel."],e:"Bei mehreren Spiegeln gilt das Reflexionsgesetz an jedem Spiegel einzeln."},
+    {t:"mirror",l:3,ghost:true,q:"Wie bei Aufgabe A2 im Buch: Der Lichtstrahl soll im Punkt S so reflektiert werden wie gestrichelt gezeichnet. Ergänze den fehlenden Spiegel.",src:[80,90],mirrors:[{c:[330,250],len:150,th0:90}],target:[585,110],walls:[],
+      h:["Zeichne in Gedanken die Winkelhalbierende zwischen einfallendem und gewünschtem reflektiertem Strahl. Das ist das Lot.","Der Spiegel steht senkrecht zum Lot."],e:"Erst das Lot als Winkelhalbierende, dann den Spiegel senkrecht dazu: So findest du jeden fehlenden Spiegel."},
+    {t:"mc",l:1,q:"Wie lautet das Reflexionsgesetz?",fig:{k:"refl",a:35,sym:true},o:["Einfallswinkel = Reflexionswinkel","Einfallswinkel + Reflexionswinkel = 90°","Der Reflexionswinkel ist doppelt so groß wie der Einfallswinkel","Der Reflexionswinkel ist immer 45°"],
+      h:["Schau dir die beiden Bögen in der Zeichnung an.","α und α' sind gleich groß."],e:"Reflexionsgesetz: Einfallswinkel = Reflexionswinkel. Beide werden zum Lot gemessen.",must:true},
+    {t:"mc",l:1,q:"Von wo aus misst man Einfallswinkel und Reflexionswinkel?",o:["Vom Lot aus, also von der Senkrechten auf dem Spiegel im Auftreffpunkt","Von der Spiegeloberfläche aus","Vom Tisch aus","Von der Lichtquelle aus"],
+      h:["Die gestrichelte Linie in jeder Zeichnung hat einen Namen.","Das ist der häufigste Fehler in Arbeiten!"],e:"Immer vom Lot aus messen. Das Lot steht senkrecht auf dem Spiegel."},
+    {t:"num",l:2,q:"Miss mit dem Winkelmesser: Wie groß ist der Einfallswinkel?",fig:{k:"refl",a:35,hide:true,hide2:true,prot:"lot"},a:35,tol:2,u:"°",
+      h:["Der Einfallswinkel liegt zwischen einfallendem Strahl (links) und dem Lot.","Lies auf der Skala ab, wo der linke Strahl den Bogen schneidet. 0° ist beim Lot."],e:"Der Einfallswinkel beträgt 35°. Der Reflexionswinkel ist genauso groß."},
+    {t:"num",l:3,q:"Achtung, Falle: Das Geodreieck liegt am Spiegel an. Wie groß ist der Reflexionswinkel?",fig:{k:"refl",a:40,hide:true,hide2:true,prot:"base",cap:"Der Winkelmesser liegt mit der Grundlinie auf dem Spiegel."},a:40,tol:2,u:"°",
+      h:["Du liest hier den Winkel zwischen Strahl und Spiegel ab, nicht zum Lot.","Spiegel und Lot bilden 90°. Rechne 90° minus den abgelesenen Wert."],e:"Abgelesen werden 50° zur Spiegelfläche. Zum Lot sind es 90° − 50° = 40°."},
+    {t:"ray",l:2,must:true,kind:"refl",a:50,q:"Zeichne den reflektierten Strahl. Zeichne zuerst das Lot ein.",
+      h:["Tippe auf „Lot einzeichnen“. Dann zieh den Strahl mit dem Finger.","Miss den Einfallswinkel am Winkelmesser und trage ihn auf der anderen Seite des Lots ab."],e:"Der reflektierte Strahl hat zum Lot denselben Winkel wie der einfallende: 50°."},
+    {t:"ray",l:2,kind:"refl",a:25,q:"Zeichne den reflektierten Strahl.",
+      h:["Erst das Lot, dann messen.","Der Einfallswinkel beträgt 25°. Der Reflexionswinkel auch."],e:"Einfallswinkel 25°, also auch Reflexionswinkel 25°."},
+    {t:"mc",l:2,q:"Wie bei Aufgabe A1: Was ist an dieser Zeichnung falsch?",fig:{k:"refl",a:30,err:"surface"},o:["Die Winkel wurden zur Spiegeloberfläche statt zum Lot gemessen","Der reflektierte Strahl ist zu lang","Der Lichtstrahl müsste durch den Spiegel hindurchgehen","Alles richtig"],
+      h:["Wo beginnen die Winkelbögen?","Einfalls- und Reflexionswinkel werden immer zum Lot gemessen."],e:"Die eingezeichneten 60° liegen zwischen Strahl und Spiegel. Richtig wäre der Winkel zum Lot: 30°."},
+    {t:"mc",l:2,q:"Frank hat diese Zeichnung angefertigt. Was ist sein Fehler?",fig:{k:"refl",a:30,a2:48},o:["Der Reflexionswinkel ist nicht so groß wie der Einfallswinkel","Das Lot steht nicht senkrecht auf dem Spiegel","Die Pfeile zeigen in die falsche Richtung","Kein Fehler, alles richtig"],
+      h:["Vergleiche die beiden Winkel.","Reflexionsgesetz!"],e:"Einfallswinkel 30°, also muss auch der Reflexionswinkel 30° sein, nicht 48°."},
+    {t:"mc",l:3,q:"Was ist hier falsch?",fig:{k:"refl",a:35,err:"arrows",vals:false},o:["Die Pfeile zeigen falsch: Das Licht kann nicht von beiden Seiten zum Spiegel hinlaufen","Die Winkel sind ungleich","Das Lot fehlt","Kein Fehler"],
+      h:["Folge den Pfeilen. Wo kommt das Licht her, wo geht es hin?","Ein Strahl muss vom Spiegel weg zeigen."],e:"Das Licht läuft zum Spiegel hin und danach von ihm weg. Hier zeigen beide Pfeile zum Spiegel."},
+    {t:"mc",l:2,q:"Ein Lichtstrahl trifft senkrecht auf einen Spiegel (Einfallswinkel 0°). Was passiert?",o:["Er wird in sich selbst zurückgeworfen","Er wird um 90° abgelenkt","Er geht durch den Spiegel hindurch","Er verschwindet im Spiegel"],
+      h:["Der Strahl läuft genau auf dem Lot.","0° Einfallswinkel heißt 0° Reflexionswinkel."],e:"Bei 0° ist auch der Reflexionswinkel 0°: Das Licht läuft auf dem Lot zurück."},
+    {t:"order",l:2,q:"So konstruierst du die Reflexion. Bringe die Schritte in die richtige Reihenfolge.",o:["Auftreffpunkt auf dem Spiegel markieren","Im Auftreffpunkt das Lot senkrecht zum Spiegel zeichnen","Den Einfallswinkel zwischen Strahl und Lot messen","Den gleich großen Reflexionswinkel auf der anderen Seite des Lots abtragen","Den reflektierten Strahl mit Pfeil einzeichnen"],
+      h:["Ohne Lot kannst du nichts messen.","Der Pfeil kommt ganz zum Schluss."],e:"Auftreffpunkt, Lot, messen, abtragen, zeichnen: Das ist das Rezept für jede Reflexionsaufgabe."},
+    {t:"mc",l:3,q:"In einem Spiegel siehst du dein Gesicht, auf weißem Papier nicht, obwohl beide viel Licht zurückwerfen. Warum?",o:["Der Spiegel ist glatt und reflektiert gerichtet. Papier ist rau und streut das Licht in alle Richtungen (diffuse Reflexion).","Papier verschluckt das Licht vollständig","Der Spiegel ist selbst eine Lichtquelle","Papier ist zu dünn"],
+      h:["Wie sieht Papier unter der Lupe aus?","Auf rauen Flächen hat jede kleine Stelle ein anderes Lot."],e:"Raue Flächen streuen das Licht. Deshalb entsteht dort kein Spiegelbild."},
+    {t:"mc",l:2,q:"Tagsüber siehst du in einem Schaufenster oft dein eigenes Spiegelbild. Abends siehst du in den hell beleuchteten Laden hinein. Warum?",o:["Tagsüber ist es draußen viel heller als im Laden: Das an der Scheibe reflektierte Licht überstrahlt das Licht aus dem Laden. Abends ist es umgekehrt.","Abends wird die Scheibe geputzt","Tagsüber ist das Glas dicker","Abends reflektiert Glas gar kein Licht mehr"],
+      h:["Eine Glasscheibe reflektiert immer einen Teil des Lichts.","Was ist heller: das reflektierte Licht oder das Licht von drinnen?"],e:"Glas reflektiert immer ein bisschen. Ob man das Spiegelbild sieht, hängt davon ab, was heller ist."},
+    {t:"free",l:3,q:"Erkläre in mindestens 3 Sätzen, wie ein Lichtstrahl an einem Spiegel reflektiert wird. Benutze die Fachbegriffe Lot, Einfallswinkel und Reflexionswinkel.",
+      m:"Der Lichtstrahl trifft im Auftreffpunkt auf den Spiegel. Dort zeichnet man das Lot, die Senkrechte zum Spiegel. Der Winkel zwischen einfallendem Strahl und Lot heißt Einfallswinkel. Der Strahl wird so zurückgeworfen, dass der Reflexionswinkel zwischen Lot und reflektiertem Strahl genauso groß ist wie der Einfallswinkel.",
+      c:["Das Lot steht senkrecht auf dem Spiegel im Auftreffpunkt","Der Einfallswinkel liegt zwischen einfallendem Strahl und Lot","Einfallswinkel = Reflexionswinkel","Winkel werden zum Lot gemessen, nicht zum Spiegel"],
+      h:["Fang mit dem Auftreffpunkt an.","Wo steht das Lot, und von wo misst man?"],e:""}
+  ]
+},
+winkel: {
+  name:"Die Spiegelecke", zone:"Der 90°-Winkelspiegel", place:"Halle der zwei Spiegel", color:"#b9a0ea", round:6,
+  intro:"Zwei Spiegel stehen im rechten Winkel zueinander. Lumo sieht plötzlich lauter Kopien von sich. Finde heraus, wie viele es sind, und warum Licht aus dieser Ecke genau dorthin zurückkehrt, wo es herkam.",
+  fig:{k:"corner", mode:"images"},
+  card:{
+    "Aufbau":"Zwei ebene Spiegel stehen im Winkel von 90° zueinander.",
+    "Spiegelbilder":"Steht ein Gegenstand zwischen den Spiegeln, sieht man 3 Spiegelbilder: je eins in jedem Spiegel und eins in der Ecke. Das Bild in der Ecke ist doppelt gespiegelt.",
+    "Strahl zurück":"Ein Lichtstrahl wird an beiden Spiegeln reflektiert und verlässt den Winkelspiegel parallel zum einfallenden Strahl, aber in der Gegenrichtung. Egal, unter welchem Winkel er hineinfällt.",
+    "Winkel-Trick":"Die beiden Einfallswinkel an den zwei Spiegeln ergeben zusammen 90°. Trifft der Strahl mit 30° auf, trifft er den zweiten Spiegel mit 60°.",
+    "Anwendung":"Rückstrahler (Katzenauge am Fahrrad, Leitpfosten, Reflektoren an Kleidung) schicken Scheinwerferlicht genau zum Auto zurück.",
+    "Andere Winkel":"Je kleiner der Winkel zwischen den Spiegeln, desto mehr Bilder: Anzahl = 360° : Winkel − 1 (bei 60° also 5)."
+  },
+  tasks:[
+    {t:"mc",l:1,must:true,q:"Zwei Spiegel stehen im Winkel von 90° zueinander. Dazwischen steht ein Gegenstand (das F). Wie viele Spiegelbilder siehst du?",fig:{k:"corner",mode:"setup"},o:["3","2","4","1"],
+      h:["In jedem der beiden Spiegel siehst du schon ein Bild.","Schau auch genau in die Ecke: Dort entsteht ein doppelt gespiegeltes Bild."],e:"Je ein Bild pro Spiegel und eins in der Ecke: 3 Spiegelbilder."},
+    {t:"mirror",l:2,must:true,ang:true,q:"Stelle die beiden Spiegel so, dass Lumo zurück zum Kristall neben der Lampe läuft.",src:[60,110],mirrors:[{c:[480,110],len:110,th0:0},{c:[480,290],len:110,th0:0}],target:[70,290],walls:[[170,170,200,40]],
+      h:["Der Strahl soll erst nach unten zum zweiten Spiegel.","Beide Spiegel müssen schräg stehen, also um 45° gedreht.","Am Ende stehen die zwei Spiegel genau im rechten Winkel zueinander."],e:"Zwei Spiegel im rechten Winkel schicken das Licht parallel zurück. Das ist ein Winkelspiegel."},
+    {t:"mc",l:2,q:"Ein Lichtstrahl fällt in einen 90°-Winkelspiegel und wird an beiden Spiegeln reflektiert. Wie verlässt er den Winkelspiegel?",fig:{k:"corner",mode:"ray",a:35,cap:""},o:["Parallel zum einfallenden Strahl, aber in entgegengesetzter Richtung","Im rechten Winkel zum einfallenden Strahl","In derselben Richtung weiter","Er bleibt im Winkelspiegel gefangen"],
+      h:["Verfolge den Strahl in der Zeichnung.","Vergleiche die Richtung des ersten und des letzten Strahls."],e:"Der Strahl läuft parallel zurück, egal wie er hineinfällt."},
+    {t:"num",l:3,q:"Der Strahl trifft mit einem Einfallswinkel von 30° auf den ersten Spiegel. Wie groß ist der Einfallswinkel am zweiten Spiegel?",fig:{k:"corner",mode:"ray",a:30},a:60,tol:0,u:"°",
+      h:["Zwischen den beiden Spiegeln entsteht ein Dreieck mit einem 90°-Winkel in der Ecke.","Die beiden Einfallswinkel ergeben zusammen 90°."],e:"90° − 30° = 60°. Die Einfallswinkel an beiden Spiegeln ergänzen sich zu 90°."},
+    {t:"multi",l:2,q:"Wo nutzt man das Prinzip des Winkelspiegels (Rückstrahler)?",o:["Katzenauge am Fahrrad","Leitpfosten am Straßenrand","Reflektoren an Schulranzen und Warnwesten","Glühbirne","Lupe","Sonnenbrille"],a:[0,1,2],
+      h:["Gesucht sind Dinge, die Licht zurückschicken, ohne selbst zu leuchten.","Alle drei richtigen findest du im Straßenverkehr."],e:"Rückstrahler bestehen aus vielen winzigen Winkelspiegeln."},
+    {t:"mc",l:3,q:"Warum ist ein Rückstrahler am Fahrrad so gut für die Sicherheit?",o:["Er wirft das Scheinwerferlicht eines Autos genau zum Auto zurück, egal aus welcher Richtung es kommt. Der Fahrer sieht das Fahrrad hell aufleuchten.","Er erzeugt selbst Licht","Er streut das Licht gleichmäßig in alle Richtungen","Er macht das Fahrrad nachts unsichtbar"],
+      h:["Wohin schickt ein Winkelspiegel das Licht?","Der Autofahrer sitzt direkt hinter dem Scheinwerfer."],e:"Der Winkelspiegel schickt Licht parallel zurück, also genau zum Autofahrer."},
+    {t:"mirror",l:3,q:"Schwer: Richte die Spiegelecke so aus, dass der Strahl parallel zurück zum Kristall läuft.",src:[100,40],mirrors:[{c:[520,160],len:110,th0:90},{c:[400,330],len:110,th0:90}],target:[83,239],walls:[[180,130,80,60]],
+      h:["Der Strahl muss vom ersten Spiegel zum zweiten Spiegel unten laufen.","Wenn alles stimmt, stehen die beiden Spiegel im rechten Winkel zueinander."],e:"Zwei Spiegel im rechten Winkel: Das Licht kommt parallel zurück."},
+    {t:"num",l:3,q:"Wie viele Spiegelbilder siehst du, wenn die beiden Spiegel im Winkel von 60° zueinander stehen?",a:5,tol:0,u:"Bilder",
+      h:["Bei 90° sind es 3 Bilder. Bei kleinerem Winkel werden es mehr.","Rechne 360° : 60° und ziehe 1 ab."],e:"360° : 60° = 6, minus 1 ergibt 5 Bilder."}
+  ]
+},
+bild: {
+  name:"Der Geisterspiegel", zone:"Das Spiegelbild", place:"Kammer der Kerzen", color:"#7fd1c3", round:7,
+  intro:"In dieser Kammer brennen Kerzen, die es gar nicht gibt. Der Schattenfürst nutzt Spiegelbilder, um Lumo zu verwirren. Zeig ihm, wo die Geisterkerzen wirklich stehen und warum unser Gehirn darauf hereinfällt.",
+  fig:{k:"candle"},
+  card:{
+    "Wo liegt das Bild?":"Das Spiegelbild liegt genauso weit hinter dem Spiegel wie der Gegenstand davor. Die Verbindungslinie von Punkt und Bildpunkt steht senkrecht auf dem Spiegel.",
+    "Wie groß?":"Das Spiegelbild ist genauso groß wie der Gegenstand.",
+    "Wie entsteht es?":"Von jedem Punkt der Kerze geht ein auseinanderlaufendes Lichtbündel aus. Es wird am Spiegel reflektiert und gelangt ins Auge.",
+    "Der Trick":"Das Gehirn merkt nicht, dass das Licht reflektiert wurde. Es geht von geradliniger Ausbreitung aus und verlängert die Strahlen rückwärts (gestrichelt) bis hinter den Spiegel.",
+    "Virtuell":"Das Spiegelbild ist virtuell (scheinbar): Dort schneiden sich nicht die Lichtstrahlen, sondern nur ihre rückwärtigen Verlängerungen. Man kann es nicht auf einem Schirm auffangen.",
+    "Versuch":"Kerze vor einer Glasscheibe: Eine zweite, nicht brennende Kerze hinter der Scheibe scheint zu brennen, wenn sie genau am Ort des Spiegelbilds steht. Alle Beobachter sehen das Bild an derselben Stelle."
+  },
+  tasks:[
+    {t:"image",l:1,must:true,q:"Wo sieht der Beobachter das Spiegelbild der Kerze? Zieh die Geisterkerze an die richtige Stelle.",obj:[220,300],eye:[90,90],
+      h:["Zähle die Kästchen von der Kerze bis zum Spiegel.","Das Bild liegt genauso weit hinter dem Spiegel und auf derselben Höhe."],e:"Gleicher Abstand hinter dem Spiegel, gleiche Höhe. Die gestrichelten Linien zeigen, wie das Gehirn die Strahlen verlängert."},
+    {t:"image",l:2,q:"Zieh die Geisterkerze an die richtige Stelle.",obj:[140,320],eye:[200,70],
+      h:["Die Augenposition spielt für den Ort des Bildes keine Rolle.","Abstand zum Spiegel zählen und genauso weit dahinter abtragen."],e:"Egal wo der Beobachter steht: Das Spiegelbild liegt immer an derselben Stelle."},
+    {t:"gap",l:1,q:"Vervollständige die Beobachtungen aus dem Versuch.",txt:"Das Spiegelbild und das Original haben den gleichen {} zum Spiegel. Die Verbindungslinie zwischen Punkt und Bildpunkt steht {} auf dem Spiegel. Alle Beobachter sehen das Spiegelbild an {} Stelle, unabhängig von der {}, aus der sie schauen.",a:["Abstand","senkrecht","derselben","Position"],w:["parallel","verschiedener","Farbe"],
+      h:["Denk an den Versuch mit der Kerze hinter der Glasscheibe.","Eine der Lücken beschreibt einen 90°-Winkel."],e:"Gleicher Abstand, senkrechte Verbindungslinie, immer derselbe Ort."},
+    {t:"gap",l:2,must:true,q:"Lückentext wie auf eurem Arbeitsblatt: Wie entsteht das Spiegelbild?",txt:"Von jedem Punkt der Kerze geht ein {} Lichtbündel aus. Die Lichtbündel fallen auf den Spiegel, werden {} und gelangen in unser {}. Unser Gehirn nimmt die Reflexion nicht bewusst wahr und geht von einer {} Ausbreitung aus. Es verlängert die Lichtstrahlen {} bis zum Spiegelbild. Das Spiegelbild wird als {} Bild bezeichnet.",a:["auseinanderlaufendes","reflektiert","Auge","geradlinigen","rückwärts","virtuelles"],w:["paralleles","gebrochen","Ohr","vorwärts","echtes"],
+      h:["Wie sieht das Lichtbündel von einer Flammenspitze aus?","Das Gehirn denkt, Licht kommt immer auf geradem Weg."],e:"Das ist die vollständige Erklärung, wie sie in der Arbeit verlangt werden kann."},
+    {t:"mc",l:2,q:"Warum nennt man das Spiegelbild virtuell (scheinbar)?",o:["Dort schneiden sich nicht die Lichtstrahlen selbst, sondern nur ihre rückwärtigen Verlängerungen","Weil es kleiner ist als der Gegenstand","Weil es nur im Dunkeln entsteht","Weil es seitenrichtig ist"],
+      h:["Kommt hinter dem Spiegel wirklich Licht an?","Schau dir die gestrichelten Linien an."],e:"Hinter dem Spiegel ist kein Licht. Nur die gedachten Verlängerungen treffen sich dort."},
+    {t:"mc",l:2,q:"Was zeigen die gestrichelten Linien hinter dem Spiegel?",fig:{k:"candle"},o:["Die gedachten rückwärtigen Verlängerungen der Strahlen, die ins Auge fallen","Echte Lichtstrahlen hinter dem Spiegel","Den Schatten der Kerze","Das Lot"],
+      h:["Hinter einem Spiegel ist es dunkel.","Das Gehirn verlängert die Strahlen geradlinig."],e:"Die gestrichelten Linien sind keine echten Strahlen. Sie zeigen, wo das Gehirn das Licht herkommen 'glaubt'."},
+    {t:"num",l:2,q:"Eine Kerze steht 25 cm vor einem Spiegel. Wie weit ist ihr Spiegelbild von der Kerze entfernt?",a:50,tol:0,u:"cm",
+      h:["Das Bild liegt 25 cm hinter dem Spiegel.","Gefragt ist der Abstand von der Kerze bis zum Bild, nicht bis zum Spiegel."],e:"25 cm bis zum Spiegel plus 25 cm dahinter: 50 cm."},
+    {t:"mc",l:1,q:"Kann man ein Spiegelbild auf einem Blatt Papier hinter dem Spiegel auffangen?",o:["Nein, hinter dem Spiegel kommt gar kein Licht an. Das Bild ist nur scheinbar.","Ja, wenn es dunkel genug ist","Ja, aber nur bei großen Spiegeln","Nur mit einer Lupe"],
+      h:["Was ist hinter einem Spiegel?","Virtuell heißt scheinbar."],e:"Ein virtuelles Bild kann man nicht auffangen."},
+    {t:"multi",l:2,q:"Was stimmt über das Bild in einem ebenen Spiegel?",o:["Es ist gleich groß wie der Gegenstand","Es liegt genauso weit hinter dem Spiegel wie der Gegenstand davor","Es ist virtuell","Es ist kleiner als der Gegenstand","Es liegt direkt auf der Spiegeloberfläche","Man kann es auf einem Schirm auffangen"],a:[0,1,2],
+      h:["Drei Aussagen stimmen.","Denk an den Versuch mit der Glasscheibe."],e:"Gleich groß, gleich weit dahinter, virtuell."},
+    {t:"mc",l:2,q:"Im Versuch steht eine brennende Kerze vor einer Glasscheibe. Hinter der Scheibe steht eine nicht brennende Kerze genau am Ort des Spiegelbilds. Was siehst du?",o:["Die Kerze hinter der Scheibe scheint zu brennen","Beide Kerzen gehen aus","Die hintere Kerze wird unsichtbar","Man sieht zwei Flammen vor der Scheibe"],
+      h:["Die Glasscheibe reflektiert einen Teil des Lichts, man kann aber auch hindurchsehen.","Das Spiegelbild der Flamme liegt genau auf der hinteren Kerze."],e:"Das Spiegelbild der Flamme sitzt auf der hinteren Kerze. Sie scheint zu brennen."},
+    {t:"order",l:3,q:"So konstruierst du, wie Licht von einem Punkt G über den Spiegel ins Auge gelangt. Bringe die Schritte in die richtige Reihenfolge.",o:["Von G aus eine Senkrechte zum Spiegel zeichnen","Gleichen Abstand hinter dem Spiegel abtragen: Das ist der Bildpunkt G'","G' geradlinig mit dem Auge verbinden, hinter dem Spiegel gestrichelt","Der Schnittpunkt mit dem Spiegel ist der Auftreffpunkt","Den Lichtweg G → Auftreffpunkt → Auge mit Pfeilen zeichnen"],
+      h:["Erst den Bildpunkt finden.","Der Auftreffpunkt ergibt sich aus der Linie vom Bildpunkt zum Auge."],e:"Mit dem Bildpunkt-Trick findest du den Auftreffpunkt ohne Winkel zu messen."},
+    {t:"free",l:3,q:"Wie auf eurem Arbeitsblatt: Beschreibe das Bild, den Verlauf des Lichtes und die gestrichelten Linien. Mindestens 4 Sätze.",fig:{k:"candle"},
+      m:"Das Bild zeigt die Entstehung eines virtuellen Spiegelbildes. Von der Spitze der Kerzenflamme fällt ein auseinanderlaufendes Lichtbündel auf den Spiegel. Es wird dort nach dem Reflexionsgesetz reflektiert und gelangt in das Auge des Beobachters. Die gestrichelten Linien hinter dem Spiegel sind die gedachten, geradlinigen rückwärtigen Verlängerungen der Lichtstrahlen, die ins Auge fallen. Sie treffen sich im Spiegelbild der Flammenspitze. Weil sich dort nicht die echten Strahlen schneiden, ist das Bild virtuell.",
+      c:["Von der Flammenspitze geht ein auseinanderlaufendes Lichtbündel aus","Das Licht wird am Spiegel reflektiert und gelangt ins Auge","Die gestrichelten Linien sind rückwärtige Verlängerungen (keine echten Strahlen)","Sie treffen sich im Spiegelbild, das deshalb virtuell ist"],
+      h:["Folge dem Licht von der Flamme bis zum Auge.","Und dann: Was macht das Gehirn?"],e:""}
+  ]
+},
+glas: {
+  name:"Das Glaslabor", zone:"Lichtbrechung: Luft → Glas", place:"Kristallhöhle", color:"#62b6ea", round:7,
+  intro:"Lumo muss durch einen Kristall aus Glas. Dabei passiert etwas Seltsames: Er knickt ab! In diesem Labor machst du den Versuch mit Lichtbox und Halbkreiskörper wie im Unterricht und findest heraus, nach welcher Regel das passiert.",
+  fig:{k:"refr", a:50, dir:"l2g", sym:true},
+  card:{
+    "Lichtbrechung":"Die Richtungsänderung (das Abknicken) eines Lichtstrahls beim Übergang von einem Stoff in einen anderen, z. B. von Luft in Glas.",
+    "Luft → Glas":"Das Licht wird zum Lot hin gebrochen. Der Brechungswinkel β ist kleiner als der Einfallswinkel α.",
+    "Fachbegriffe":"Grenzfläche, Lot, einfallender Strahl, gebrochener Strahl, reflektierter Strahl, Einfallswinkel α (zwischen einfallendem Strahl und Lot), Brechungswinkel β (zwischen gebrochenem Strahl und Lot).",
+    "Senkrecht":"Fällt das Licht entlang des Lotes ein (α = 0°), wird es nicht gebrochen.",
+    "Teilreflexion":"An der Grenzfläche wird immer ein kleiner Teil des Lichts reflektiert. Der größere Teil wird gebrochen.",
+    "Messkurve":"Je größer α, desto stärker die Ablenkung (α − β). Die Kurve steigt anfangs fast gleichmäßig und wird dann flacher. β bleibt unter etwa 42°.",
+    "Halbkreiskörper":"Der Strahl trifft die gerade Seite in der Mitte. Im Glas läuft er entlang eines Radius und trifft die runde Seite senkrecht. Dort wird er nicht noch einmal gebrochen."
+  },
+  tasks:[
+    {t:"lab",l:1,must:true,dir:"l2g",alphas:[30],q:"Versuch wie im Unterricht: Stelle die Lichtbox auf α = 30° und lies den Brechungswinkel β am Winkelmesser ab.",
+      h:["Schieb den Regler, bis α = 30° angezeigt wird.","Der Brechungswinkel liegt zwischen dem gebrochenen Strahl (rechts unten) und der gestrichelten Achse, dem Lot. Lies den Wert am Ring ab."],e:"Bei α = 30° ist β ungefähr 20°. Das Licht wurde zum Lot hin gebrochen."},
+    {t:"lab",l:2,dir:"l2g",alphas:[15,45,60,75],q:"Nimm eine Messreihe auf: Miss β für alle Einfallswinkel in der Tabelle.",
+      h:["Stell jeden Winkel einzeln ein und schreib β sofort in die Tabelle.","Lies am äußeren Ring ab, wo der Strahl ihn schneidet. Jeder kleine Strich ist 1°."],e:"Je größer α, desto größer β. Aber β wächst langsamer: Die Ablenkung wird immer stärker."},
+    {t:"ray",l:2,must:true,kind:"l2g",a:50,q:"Zeichne den gebrochenen Strahl im Glas ein (α = 50°).",
+      h:["Zuerst das Lot.","Luft → Glas: zum Lot hin. β ist kleiner als 50°, ungefähr 30°."],e:"Bei α = 50° ist β etwa 31°. Das Licht wird zum Lot hin gebrochen."},
+    {t:"ray",l:3,kind:"l2g",a:65,q:"Zeichne den gebrochenen Strahl (α = 65°). Nutze eure Messwerte.",
+      h:["Schau in Gedanken in eure Messtabelle: Bei 60° wart ihr bei etwa 35°.","β liegt etwas über 35°, ungefähr 37°."],e:"Bei 65° ist β etwa 37°."},
+    {t:"match",l:1,must:true,q:"Beschrifte die Zeichnung: Ordne jeder Nummer den Fachbegriff zu.",fig:{k:"refr",a:45,dir:"l2g",vals:false,nums:{lot:1,ein:2,gebr:3,refl:4,alpha:5,beta:6}},p:[["Nummer 1","Lot"],["Nummer 2","einfallender Strahl"],["Nummer 3","gebrochener Strahl"],["Nummer 4","reflektierter Strahl"],["Nummer 5","Einfallswinkel α"],["Nummer 6","Brechungswinkel β"]],
+      h:["Der schwache Strahl ist der reflektierte Teil.","Winkel liegen immer zwischen Strahl und Lot."],e:"Diese Beschriftung kommt fast sicher im Test dran."},
+    {t:"mc",l:1,q:"Was versteht man unter Lichtbrechung?",o:["Die Richtungsänderung (das Abknicken) eines Lichtstrahls beim Übergang von einem Stoff in einen anderen","Das Zerbrechen von Glas durch starkes Licht","Das Zurückwerfen von Licht an einem Spiegel","Das Schwächerwerden von Licht in großer Entfernung"],
+      h:["Du hast es im Heft selbst so formuliert: „das Abknicken“.","Es passiert an der Grenzfläche zwischen zwei Stoffen."],e:"Lichtbrechung ist das Abknicken an der Grenzfläche zweier Stoffe."},
+    {t:"mc",l:1,q:"Wie wird Licht beim Übergang von Luft in Glas gebrochen?",fig:{k:"refr",a:50,dir:"l2g",sym:true},o:["Zum Lot hin: Der Brechungswinkel ist kleiner als der Einfallswinkel","Vom Lot weg: Der Brechungswinkel ist größer","Gar nicht","Immer genau um 90°"],
+      h:["Vergleiche α und β in der Zeichnung.","Liegt der gebrochene Strahl näher am Lot oder weiter weg?"],e:"Luft → Glas: zum Lot hin, β < α."},
+    {t:"mc",l:2,q:"Ein Lichtstrahl fällt entlang des Lotes (α = 0°) auf den Glaskörper. Was passiert?",o:["Er geht ungebrochen geradeaus weiter","Er wird zum Lot hin gebrochen","Er wird vollständig reflektiert","Er wird um 45° abgelenkt"],
+      h:["In eurer Tabelle steht bei 0° auch 0°.","Näher ans Lot als 'auf dem Lot' geht nicht."],e:"Bei 0° gibt es keine Brechung."},
+    {t:"plot",l:2,must:true,dir:"l2g",q:"Zeichne deine Messwerte in das Diagramm (wie in der Hausaufgabe vom 14.11.).",pts:PAUL_L2G,ymax:50,
+      h:["Zieh jeden Punkt nach oben, bis er auf dem richtigen Wert steht. Die Tabelle steht über dem Diagramm.","Ein Kästchen nach oben sind 5°. Die gestrichelten Hilfslinien zeigen dir die Höhe."],e:"Am Anfang steigt die Kurve fast gleichmäßig, dann wird sie flacher."},
+    {t:"mc",l:2,q:"Welche Beschreibung des Kurvenverlaufs stimmt?",fig:{k:"diag",pts:PAUL_L2G},o:["Zuerst steigt die Kurve fast gleichmäßig an, bei großen Einfallswinkeln wird sie immer flacher","Die Kurve ist eine gerade Linie","Die Kurve fällt nach rechts ab","Die Kurve wird nach rechts immer steiler"],
+      h:["Vergleiche, wie viel β zwischen 15° und 30° wächst und wie viel zwischen 60° und 75°.","Von 15° auf 30° sind es +10°, von 60° auf 75° nur noch +6°."],e:"Anfangs fast gleichmäßig, dann flacher. β wächst langsamer als α."},
+    {t:"multi",l:3,q:"Was kannst du aus der Messtabelle (Luft → Glas) ablesen?",fig:{k:"table",rows:[["α (Luft)","0°","15°","30°","45°","60°","75°"],["β (Glas)","0°","10°","20°","30°","35°","41°"]]},o:["Der Brechungswinkel ist kleiner als der Einfallswinkel (außer bei 0°)","Je größer der Einfallswinkel, desto stärker wird das Licht abgelenkt","Bei 0° wird das Licht nicht gebrochen","Der Brechungswinkel ist immer genau halb so groß wie der Einfallswinkel","Ab 45° wird das Licht nicht mehr gebrochen"],a:[0,1,2],
+      h:["Berechne für jede Spalte α − β.","15° − 10° = 5°, aber 75° − 41° = 34°."],e:"β < α, die Ablenkung wächst mit α, bei 0° keine Brechung."},
+    {t:"num",l:2,q:"Bei α = 60° hast du β = 35° gemessen. Um wie viel Grad wurde der Strahl von seiner ursprünglichen Richtung abgelenkt?",a:25,tol:0,u:"°",
+      h:["Die Ablenkung ist der Unterschied zwischen α und β.","60° − 35°"],e:"60° − 35° = 25° Ablenkung."},
+    {t:"mc",l:3,q:"Warum benutzt man für den Versuch einen Halbkreiskörper und keinen Glasquader?",o:["Im Glas läuft der Strahl entlang eines Radius und trifft die runde Seite senkrecht. Dort wird er nicht gebrochen, man sieht nur die Brechung an der geraden Seite.","Weil Halbkreiskörper billiger sind","Weil Licht nur in runden Körpern gebrochen wird","Damit das Licht im Körper im Kreis läuft"],
+      h:["Was passiert bei einem Einfallswinkel von 0°?","Ein Radius steht immer senkrecht auf dem Kreisbogen."],e:"An der runden Seite trifft das Licht senkrecht auf, also keine zweite Brechung."},
+    {t:"order",l:2,q:"Bringe die Versuchsdurchführung in die richtige Reihenfolge.",o:["Linienkreuz auf das Blatt zeichnen (die lange Linie ist das Einfallslot)","Halbkreiskörper mit der geraden Seite genau an die kurze Linie legen","Lichtbox so stellen, dass der Strahl unter dem Winkel α auf die Mitte fällt","Den gebrochenen Strahl mit zwei Kreuzchen markieren","Kreuzchen verbinden und den Brechungswinkel β zum Lot messen"],
+      h:["Erst vorbereiten, dann Licht an.","Gemessen wird ganz zum Schluss."],e:"So steht es auch auf eurem Schülerblatt."},
+    {t:"free",l:3,q:"Man sagt, das Licht wird beim Übergang von Luft nach Glas zum Lot hin gebrochen. Erkläre diesen Satz mit mehreren Sätzen.",fig:{k:"refr",a:50,dir:"l2g",sym:true},
+      m:"Im Auftreffpunkt des Lichts auf den Glaskörper zeichnet man das Lot, die Senkrechte zur Grenzfläche. Der Lichtstrahl ändert an der Grenzfläche seine Richtung, er knickt ab. Dabei wird er in Richtung des Lotes abgelenkt: Der gebrochene Strahl liegt näher am Lot als der einfallende. Der Brechungswinkel β ist also kleiner als der Einfallswinkel α. Ein kleiner Teil des Lichts wird an der Grenzfläche reflektiert.",
+      c:["Das Lot steht senkrecht auf der Grenzfläche im Auftreffpunkt","Der Strahl knickt an der Grenzfläche ab (Richtungsänderung)","Der Brechungswinkel ist kleiner als der Einfallswinkel","Ein Teil des Lichts wird reflektiert"],
+      h:["Dein Satz im Heft war schon gut. Was fehlte noch? Der Vergleich der beiden Winkel!","Benutze die Wörter Lot, Einfallswinkel, Brechungswinkel."],e:""},
+    {t:"free",l:3,q:"Beschreibe den Verlauf der Kurve im Diagramm und erkläre, was er physikalisch bedeutet.",fig:{k:"diag",pts:PAUL_L2G},
+      m:"Am Anfang steigt die Kurve fast gleichmäßig an, fast wie eine Gerade. Ab etwa 45° bis 60° wird sie flacher, bei großen Einfallswinkeln steigt sie kaum noch. Das heißt: Der Brechungswinkel wächst langsamer als der Einfallswinkel und bleibt unter etwa 42°. Der Unterschied zwischen α und β, also die Ablenkung, wird dadurch immer größer. Bei großen Einfallswinkeln wird das Licht also stärker gebrochen.",
+      c:["Anfangs steigt die Kurve fast gleichmäßig","Bei großen Einfallswinkeln wird sie flacher","β wächst langsamer als α","Die Ablenkung (α − β) wird größer: stärkere Brechung bei großen Winkeln"],
+      h:["Erst beschreiben (wie sieht die Kurve aus?), dann deuten (was heißt das?).","Rechne α − β für 15° und für 75°."],e:""}
+  ]
+},
+rueck: {
+  name:"Der Rückweg", zone:"Lichtbrechung: Glas → Luft", place:"Gläserner Turm", color:"#f08aa6", round:7,
+  intro:"Lumo steckt im Glas fest und muss wieder hinaus in die Luft. Achtung: Auf dem Rückweg gilt genau die umgekehrte Regel. Wer hier 'zum Lot' und 'vom Lot' verwechselt, landet beim Schattenfürsten.",
+  fig:{k:"half", a:35, dir:"g2l", show:true},
+  card:{
+    "Glas → Luft":"Das Licht wird vom Lot weg gebrochen. Der Brechungswinkel β ist größer als der Einfallswinkel α.",
+    "Merkhilfe":"Ins Glas hinein: zum Lot hin. Aus dem Glas heraus: vom Lot weg.",
+    "Senkrecht":"Fällt das Licht entlang des Lotes ein (α = 0°), wird es nicht gebrochen.",
+    "Umkehrbarkeit":"Der Lichtweg ist umkehrbar. Wird aus 45° in Luft 28° in Glas, dann wird aus 28° in Glas wieder 45° in Luft.",
+    "Teilreflexion":"Auch hier wird ein Teil des Lichts an der Grenzfläche reflektiert, zurück ins Glas.",
+    "Versuch":"Die runde Seite des Halbkreiskörpers zeigt zur Lichtbox. Der Strahl läuft ohne Knick zur Mitte und wird erst an der geraden Seite gebrochen.",
+    "Ablenkung":"Je größer der Einfallswinkel, desto stärker die Abweichung von der ursprünglichen Richtung."
+  },
+  tasks:[
+    {t:"lab",l:1,must:true,dir:"g2l",alphas:[20],q:"Umgekehrter Versuch: Stelle α = 20° ein und lies den Brechungswinkel β in der Luft ab.",
+      h:["Diesmal kommt das Licht durch die runde Seite ins Glas und wird erst an der geraden Seite gebrochen.","Der Strahl rechts in der Luft liegt weiter weg vom Lot. Lies ab, wo er den Ring schneidet."],e:"Bei α = 20° ist β ungefähr 31°. Vom Lot weg!"},
+    {t:"lab",l:2,dir:"g2l",alphas:[10,30,40],q:"Messreihe Glas → Luft: Miss β für alle Einfallswinkel.",
+      h:["Einen Winkel nach dem anderen einstellen.","β ist jetzt immer größer als α. Bei 40° ist der Strahl schon ganz flach."],e:"Glas → Luft: β ist größer als α, und das wird bei großen Winkeln extrem."},
+    {t:"ray",l:2,must:true,kind:"g2l",a:30,q:"Zeichne den gebrochenen Strahl in der Luft ein (α = 30°).",
+      h:["Erst das Lot.","Glas → Luft: vom Lot weg. β ist größer als 30°, ungefähr 49°."],e:"Bei α = 30° ist β etwa 49°. Das Licht wird vom Lot weg gebrochen."},
+    {t:"gap",l:1,must:true,q:"Arbeitsblatt 2B: Ergänze die Lücken.",fig:{k:"half",a:35,dir:"g2l"},txt:"Lichtbrechung für den Übergang von {} nach {}. Der Lichtstrahl wird an der Grenzfläche {}. Der Einfallswinkel beträgt {}. Der Lichtstrahl wird „{}“ gebrochen. Ein Teil des Lichtes wird {}.",a:["Glas","Luft","gebrochen","35°","vom Lot weg","reflektiert"],w:["zum Lot hin","55°","Wasser","verschluckt"],
+      h:["Das Licht kommt durch die runde Seite. Wo ist es, bevor es abknickt?","Der Einfallswinkel ist in der Zeichnung eingetragen."],e:"Glas → Luft, 35°, vom Lot weg, ein Teil wird reflektiert."},
+    {t:"gap",l:2,q:"Arbeitsblatt 2B, zweiter Teil.",txt:"Fällt der Lichtstrahl entlang des Lotes ein (Einfallswinkel = {}), so wird er {} gebrochen. Die Abweichung von der ursprünglichen Ausbreitungsrichtung ist umso stärker, je {} der Einfallswinkel ist.",a:["0°","nicht","größer"],w:["90°","stärker","kleiner"],
+      h:["Entlang des Lotes heißt: genau senkrecht.","Schau in die Messtabelle: Wo ist der Unterschied zwischen α und β am größten?"],e:"0°: keine Brechung. Je größer α, desto stärker die Abweichung."},
+    {t:"mc",l:1,q:"Wie wird Licht beim Übergang von Glas in Luft gebrochen?",o:["Vom Lot weg: Der Brechungswinkel ist größer als der Einfallswinkel","Zum Lot hin: Der Brechungswinkel ist kleiner","Gar nicht","Es wird immer vollständig reflektiert"],
+      h:["Es ist genau umgekehrt wie bei Luft → Glas.","Merkhilfe: aus dem Glas heraus ..."],e:"Glas → Luft: vom Lot weg, β > α."},
+    {t:"mc",l:2,q:"Lisa hat die Brechung von Glas nach Luft so gezeichnet. Stimmt das?",fig:{k:"refr",a:45,dir:"g2l",b:28,part:false},o:["Nein, beim Übergang von Glas in Luft muss der Strahl vom Lot weg gebrochen werden","Ja, alles richtig","Nein, der Strahl dürfte gar nicht abknicken","Nein, das Lot muss waagerecht sein"],
+      h:["Oben ist Glas, unten Luft.","Ist β hier größer oder kleiner als α?"],e:"Lisa hat zum Lot hin gezeichnet. Das gilt nur für Luft → Glas."},
+    {t:"mc",l:3,q:"Luft → Glas: Aus α = 45° wird β = 28°. Jetzt trifft ein Strahl im Glas unter 28° auf die Grenzfläche zur Luft. Unter welchem Winkel verlässt er das Glas?",o:["45°","28°","17°","62°"],
+      h:["Der Lichtweg ist umkehrbar.","Stell dir vor, du lässt den Film rückwärts laufen."],e:"Der Lichtweg ist umkehrbar: 28° im Glas wird wieder zu 45° in Luft."},
+    {t:"match",l:2,q:"Ordne zu: Was passiert wann?",p:[["Luft → Glas","zum Lot hin gebrochen (β < α)"],["Glas → Luft","vom Lot weg gebrochen (β > α)"],["Einfall entlang des Lotes (α = 0°)","keine Brechung"],["an jeder Grenzfläche","ein Teil des Lichts wird reflektiert"]],
+      h:["Ins Glas hinein: zum Lot hin.","Aus dem Glas heraus: vom Lot weg."],e:"Diese vier Regeln sind der Kern des Themas."},
+    {t:"match",l:2,q:"Beschrifte die Zeichnung (Glas → Luft).",fig:{k:"refr",a:30,dir:"g2l",vals:false,mat:false,nums:{oben:1,unten:2,grenz:3,alpha:4,beta:5,lot:6}},p:[["Nummer 1","Glas"],["Nummer 2","Luft"],["Nummer 3","Grenzfläche"],["Nummer 4","Einfallswinkel α"],["Nummer 5","Brechungswinkel β"],["Nummer 6","Lot"]],
+      h:["Wo ist der Winkel größer? Dort ist die Luft.","Der Strahl kommt von oben links."],e:"Der größere Winkel liegt immer in der Luft."},
+    {t:"plot",l:3,dir:"g2l",q:"Zeichne die Messwerte Glas → Luft in das Diagramm.",pts:G2L,ymax:80,
+      h:["Diesmal geht die y-Achse bis 80°.","Bei 40° liegt β schon bei 75°, ganz oben."],e:"Die Kurve wird nach rechts immer steiler, genau umgekehrt wie bei Luft → Glas."},
+    {t:"mc",l:2,q:"Ein Strohhalm im Wasserglas sieht an der Wasseroberfläche geknickt aus. Woran liegt das?",o:["Licht vom Strohhalm wird beim Übergang von Wasser in Luft gebrochen. Das Gehirn verlängert die Strahlen geradlinig und sieht den Halm an einer anderen Stelle.","Der Strohhalm verbiegt sich im Wasser","Das Wasser wirft einen Schatten","Das Glas ist gewölbt"],
+      h:["Wasser verhält sich ähnlich wie Glas.","Erinnerst du dich an den Trick des Gehirns beim Spiegelbild?"],e:"Brechung beim Übergang Wasser → Luft plus geradliniges 'Zurückdenken' des Gehirns."},
+    {t:"free",l:3,q:"Vergleiche die Lichtbrechung beim Übergang von Luft nach Glas mit der beim Übergang von Glas nach Luft. Mindestens 4 Sätze.",
+      m:"Beim Übergang von Luft nach Glas wird das Licht zum Lot hin gebrochen, der Brechungswinkel ist kleiner als der Einfallswinkel. Beim Übergang von Glas nach Luft ist es umgekehrt: Das Licht wird vom Lot weg gebrochen, der Brechungswinkel ist größer als der Einfallswinkel. In beiden Fällen wird Licht, das entlang des Lotes einfällt, nicht gebrochen. Außerdem wird jeweils ein Teil des Lichts an der Grenzfläche reflektiert. Der Lichtweg ist umkehrbar.",
+      c:["Luft → Glas: zum Lot hin (β < α)","Glas → Luft: vom Lot weg (β > α)","Bei 0° keine Brechung","Teilreflexion oder Umkehrbarkeit des Lichtwegs erwähnt"],
+      h:["Schreib zu jeder Richtung mindestens einen Satz.","Was ist bei beiden gleich?"],e:""}
+  ]
+}
+};
+const ROUTE = ["quelle","spiegel","winkel","bild","glas","rueck"];
+
+/* ============ BOSS-AUFGABEN (Probetest) ============ */
+const BOSS_TASKS = [
+  {t:"gap",l:2,q:"Der Schattenfürst hat die wichtigsten Regeln zerrissen. Setz sie wieder zusammen.",txt:"Am Spiegel gilt: Einfallswinkel = {}. Beim Übergang von Luft in Glas wird Licht {} gebrochen, beim Übergang von Glas in Luft {}. Alle Winkel misst man zum {}. Das Spiegelbild ist {}.",a:["Reflexionswinkel","zum Lot hin","vom Lot weg","Lot","virtuell"],w:["Brechungswinkel","Spiegel","echt"],
+    h:["Fang mit dem Reflexionsgesetz an.","Ins Glas hinein: zum Lot hin."],e:"Das sind die fünf wichtigsten Regeln des ganzen Themas."},
+  {t:"num",l:3,q:"Ein Lichtstrahl trifft unter 25° zur Spiegeloberfläche auf den Spiegel. Wie groß ist der Reflexionswinkel?",a:65,tol:0,u:"°",
+    h:["25° sind zur Oberfläche gemessen, nicht zum Lot!","90° − 25°"],e:"Zum Lot sind es 90° − 25° = 65°. Einfallswinkel = Reflexionswinkel = 65°."},
+  {t:"multi",l:2,q:"Welche Aussagen gelten für Spiegel UND Glas?",o:["Alle Winkel werden zum Lot gemessen","Licht breitet sich in einem Stoff geradlinig aus","Fällt Licht entlang des Lotes ein, ändert es seine Richtung nicht seitlich","Licht wird immer zum Lot hin gebrochen","Das Bild kann man auf einem Schirm auffangen"],a:[0,1,2],
+    h:["Drei Aussagen stimmen.","'Immer zum Lot hin' stimmt nur für Luft → Glas."],e:"Lot, geradlinige Ausbreitung und 0°-Regel gelten überall."},
+  {t:"mc",l:2,q:"In einer Messtabelle Luft → Glas steht bei α = 40° der Wert β = 52°. Was sagst du dazu?",o:["Das muss ein Messfehler sein: Bei Luft → Glas ist β kleiner als α","Das passt genau","Das ist typisch für große Winkel","Bei 40° wird Licht immer reflektiert"],
+    h:["Zum Lot hin oder vom Lot weg?","52° ist größer als 40°."],e:"Luft → Glas: β < α. Richtig wäre etwa 25°."},
+  {t:"free",l:3,q:"Erkläre den Unterschied zwischen Reflexion und Lichtbrechung. Mindestens 4 Sätze.",
+    m:"Bei der Reflexion wird Licht an einer glatten Fläche wie einem Spiegel zurückgeworfen. Es bleibt im selben Stoff, und es gilt: Einfallswinkel gleich Reflexionswinkel. Bei der Lichtbrechung geht das Licht in einen anderen Stoff über, zum Beispiel von Luft in Glas, und knickt an der Grenzfläche ab. Von Luft nach Glas wird es zum Lot hin, von Glas nach Luft vom Lot weg gebrochen. In beiden Fällen misst man die Winkel zum Lot.",
+    c:["Reflexion: Licht wird zurückgeworfen und bleibt im selben Stoff","Reflexionsgesetz: Einfallswinkel = Reflexionswinkel","Brechung: Licht geht in einen anderen Stoff über und knickt ab","Zum Lot hin (Luft → Glas) bzw. vom Lot weg (Glas → Luft)"],
+    h:["Was passiert jeweils mit dem Licht?","Welche Regel gilt jeweils für die Winkel?"],e:""},
+  {t:"order",l:2,q:"Bringe die Erklärung des Spiegelbilds in die richtige Reihenfolge.",o:["Von der Flammenspitze geht ein auseinanderlaufendes Lichtbündel aus.","Das Licht wird am Spiegel reflektiert.","Das reflektierte Licht gelangt ins Auge.","Das Gehirn geht von geradliniger Ausbreitung aus.","Es verlängert die Strahlen rückwärts hinter den Spiegel.","Dort, wo sich die Verlängerungen treffen, sehen wir das virtuelle Bild."],
+    h:["Die Erklärung folgt dem Weg des Lichts.","Das Gehirn kommt erst, wenn das Licht im Auge ist."],e:"Lichtweg zuerst, dann der Trick des Gehirns."},
+  {t:"mc",l:3,q:"Ein Lichtstrahl geht von Luft in Glas und trifft unter α = 0° auf. Welche Aussage ist richtig?",o:["Er geht geradeaus weiter, ein kleiner Teil wird in sich zurückreflektiert","Er wird stark zum Lot hin gebrochen","Er wird vom Lot weg gebrochen","Er wird vollständig reflektiert"],
+    h:["0° heißt: genau auf dem Lot.","Teilreflexion gibt es an jeder Grenzfläche."],e:"Keine Brechung bei 0°, aber trotzdem Teilreflexion."},
+  {t:"ray",l:3,kind:"l2g",a:40,q:"Zeichne den gebrochenen Strahl im Glas (α = 40°).",
+    h:["Erst das Lot.","Zum Lot hin. β liegt bei etwa 25°."],e:"Bei α = 40° ist β etwa 25°."},
+  {t:"ray",l:3,kind:"refl",a:60,q:"Zeichne den reflektierten Strahl (α = 60°).",
+    h:["Erst das Lot.","Reflexionswinkel = 60°."],e:"Einfallswinkel = Reflexionswinkel = 60°."}
+];
+/* ============ INTERAKTIVE AUFGABEN ============ */
+function svgPoint(svg, ev) { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+function dragOn(svg, onDown, onMove) {
+  let active = false;
+  svg.addEventListener("pointerdown", ev => { const p = svgPoint(svg, ev); if (onDown(p, ev) === false) return; active = true; try { svg.setPointerCapture(ev.pointerId); } catch (e) {} ev.preventDefault(); });
+  svg.addEventListener("pointermove", ev => { if (active) { onMove(svgPoint(svg, ev)); ev.preventDefault(); } });
+  const end = () => { active = false; }; svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+}
+
+function mkSvg(holder, W, H) { holder.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="scene live" role="img"></svg>`; return holder.firstElementChild; }
+
+/* --- Spiegel-Puzzle: Spiegel drehen, bis der Strahl den Kristall trifft --- */
+function segHit(p, d, a, b) {
+  const e = vsub(b, a), den = vcross(d, e); if (Math.abs(den) < 1e-9) return null;
+  const w = vsub(a, p), t = vcross(w, e) / den, u = vcross(w, d) / den;
+  return (u >= 0 && u <= 1) ? t : null;
+}
+function circHit(p, d, c, r) { const m = vsub(p, c), b = vdot(m, d), cc = vdot(m, m) - r * r, disc = b * b - cc; if (disc < 0) return null; let t = -b - Math.sqrt(disc); if (t < 0) t = -b + Math.sqrt(disc); return t > 0 ? t : null; }
+function boxExit(p, d, W, H) { let t = 1e9; if (d.x > 0) t = Math.min(t, (W - p.x) / d.x); if (d.x < 0) t = Math.min(t, -p.x / d.x); if (d.y > 0) t = Math.min(t, (H - p.y) / d.y); if (d.y < 0) t = Math.min(t, -p.y / d.y); return t; }
+function mirrorEnds(m) { const h = vmul(fromAng(m.th), m.len / 2); return [vsub(m.c, h), vadd(m.c, h)]; }
+function traceBeam(src, dir, mirrors, walls, target, W, H) {
+  const pts = [src], hits = []; let p = src, d = dir, hit = false;
+  for (let k = 0; k < 8; k++) {
+    let best = null;
+    mirrors.forEach((m, i) => { const [a, b] = mirrorEnds(m), t = segHit(p, d, a, b); if (t != null && t > 0.5 && (!best || t < best.t)) best = { t, kind: "m", i, a, b }; });
+    walls.forEach(w => { const [x, y, ww, hh] = w, c = [P(x, y), P(x + ww, y), P(x + ww, y + hh), P(x, y + hh)]; for (let j = 0; j < 4; j++) { const t = segHit(p, d, c[j], c[(j + 1) % 4]); if (t != null && t > 0.5 && (!best || t < best.t)) best = { t, kind: "w" }; } });
+    const tt = circHit(p, d, target, 20); if (tt != null && tt > 0.5 && (!best || tt < best.t)) best = { t: tt, kind: "tg" };
+    if (!best) { pts.push(vadd(p, vmul(d, boxExit(p, d, W, H)))); break; }
+    const q = vadd(p, vmul(d, best.t)); pts.push(q);
+    if (best.kind === "tg") { hit = true; break; }
+    if (best.kind === "w") break;
+    const md = vnorm(vsub(best.b, best.a)), n = P(-md.y, md.x);
+    hits.push({ p: q, i: best.i, din: d, n });
+    d = vnorm(vsub(d, vmul(n, 2 * vdot(d, n)))); p = q;
+  }
+  return { pts, hit, hits };
+}
+function mirrorSolution(t) {
+  const chain = [P(...t.src), ...t.mirrors.map(m => P(...m.c)), P(...t.target)];
+  return t.mirrors.map((m, i) => { const din = vnorm(vsub(chain[i + 1], chain[i])), dout = vnorm(vsub(chain[i + 2], chain[i + 1])); return ((angOf(vsub(dout, din)) + 90) % 180 + 180) % 180; });
+}
+const RENDER_X = {
+  mirror(t, el, api) {
+    const W = 660, H = 380, src = P(...t.src), target = P(...t.target), sol = mirrorSolution(t);
+    const ms = t.mirrors.map(m => ({ c: P(...m.c), len: m.len, th: m.th0 }));
+    const dir = vnorm(vsub(ms[0].c, src));
+    let sel = 0, locked = false, wrongShown = false;
+    el.innerHTML = `<div class="scenewrap"><div class="svgholder"></div>
+      <div class="ctrls">${ms.length > 1 ? `<span class="small">Spiegel:</span>${ms.map((m, i) => `<button class="btn mode small ${i === 0 ? "on" : ""}" data-m="${i}">${i + 1}</button>`).join("")}` : ""}
+      <button class="btn ghost small" data-r="-1" aria-label="1 Grad gegen den Uhrzeigersinn">↺ 1°</button><button class="btn ghost small" data-r="1" aria-label="1 Grad im Uhrzeigersinn">↻ 1°</button>
+      <span class="small">oder rund um den Spiegel ziehen</span></div></div>`;
+    const svg = mkSvg($(".svgholder", el), W, H);
+    const chainPrev = [src, ...ms.map(m => m.c)];
+    function draw() {
+      const tr = traceBeam(src, dir, ms, (t.walls || []), target, W, H);
+      let g = grid(W, H);
+      (t.walls || []).forEach(w => g += `<rect x="${w[0]}" y="${w[1]}" width="${w[2]}" height="${w[3]}" rx="4" class="wall"/>`);
+      if (t.ghost) g += ln(ms[0].c, target, "ext");
+      ms.forEach((m, i) => { const [a, b] = mirrorEnds(m), n = vnorm(P(-(b.y - a.y), b.x - a.x)); const back = vdot(n, vsub(chainPrev[i], m.c)) > 0 ? vmul(n, -1) : n; g += mirrorSeg(a, b, back, "mirror" + (i === sel && ms.length > 1 ? " sel" : "")); });
+      for (let k = 0; k < tr.pts.length - 1; k++) g += ray(tr.pts[k], tr.pts[k + 1]);
+      if (t.ang && tr.hits[0]) {
+        const h = tr.hits[0], nS = vdot(h.n, h.din) < 0 ? h.n : vmul(h.n, -1), la = angOf(nS);
+        const a1 = Math.acos(Math.min(1, vdot(nS, vmul(h.din, -1)))) / DEG;
+        const outd = vnorm(vsub(tr.pts[2] || h.p, h.p));
+        g += ln(h.p, vadd(h.p, vmul(nS, 85)), "lot") + arc(h.p, la, angOf(vmul(h.din, -1)), 40) + arc(h.p, la, angOf(outd), 34, "arc b");
+        g += `<rect x="12" y="12" width="236" height="56" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="24" y="35" class="alab" style="font-size:15px">Einfallswinkel α = ${Math.round(a1)}°</text><text x="24" y="57" class="alab b" style="font-size:15px">Reflexionswinkel α' = ${Math.round(a1)}°</text>`;
+      }
+      g += `<g><rect x="${src.x - 22}" y="${src.y - 14}" width="30" height="28" rx="5" class="src" transform="rotate(${f1(angOf(dir))} ${src.x} ${src.y})"/><circle cx="${src.x}" cy="${src.y}" r="6" class="src-glow"/></g>`;
+      g += `<g class="target ${tr.hit ? "hit" : ""}">${crystalShape(target.x, target.y, 18)}</g>`;
+      svg.innerHTML = g; svg.classList.toggle("live", !locked);
+      api.ready(!locked);
+      return tr;
+    }
+    let tr = draw();
+    function bind() {
+      dragOn(svg, p => {
+        if (locked) return false;
+        let bi = sel, bd = 1e9; ms.forEach((m, i) => { const dd = vlen(vsub(p, m.c)); if (dd < bd) { bd = dd; bi = i; } });
+        if (bd > 170) return false; sel = bi; syncBtns(); rotTo(p); return true;
+      }, p => rotTo(p));
+    }
+    function rotTo(p) { const m = ms[sel], v = vsub(p, m.c); if (vlen(v) < 12) return; m.th = ((Math.round(angOf(v)) % 180) + 180) % 180; tr = draw(); }
+    function syncBtns() { $$("[data-m]", el).forEach(b => b.classList.toggle("on", +b.dataset.m === sel)); }
+    bind();
+    $$("[data-m]", el).forEach(b => b.onclick = () => { sel = +b.dataset.m; syncBtns(); tr = draw(); });
+    $$("[data-r]", el).forEach(b => b.onclick = () => { if (locked) return; ms[sel].th = (ms[sel].th + +b.dataset.r + 180) % 180; tr = draw(); });
+    return {
+      check: () => ({ ok: tr.hit, msg: tr.hit ? "" : "Der Strahl verfehlt den Kristall noch." }),
+      reveal() { ms.forEach((m, i) => m.th = Math.round(sol[i] * 10) / 10); tr = draw(); },
+      lock() { locked = true; $$(".ctrls button", el).forEach(b => b.disabled = true); draw(); }
+    };
+  },
+
+  /* --- Strahl zeichnen: reflektiert oder gebrochen --- */
+  ray(t, el, api) {
+    const W = 660, H = 380, c = P(330, 190), L = 175, kind = t.kind, a = t.a, bTrue = trueBeta(kind, a);
+    const pin = vadd(c, vmul(fromAng(-90 - a), L));
+    let lotOn = false, u = null, locked = false, showSol = false, wrong = false;
+    el.innerHTML = `<div class="scenewrap"><div class="svgholder"></div>
+      <div class="ctrls"><button class="btn primary" id="lotBtn">Lot einzeichnen</button><span class="small" id="rayHint">Ohne Lot kein Winkel!</span></div></div>`;
+    const svg = mkSvg($(".svgholder", el), W, H);
+    dragOn(svg, p => { if (!lotOn || locked) return false; setU(p); }, p => setU(p));
+    function draw() {
+      let g = "";
+      if (kind === "refl") g += grid(W, H) + mirrorSeg(P(80, c.y), P(580, c.y), P(0, 1)) + txt(90, c.y - 10, "Spiegel", "slab m", "start");
+      else g += (kind === "l2g" ? `<rect x="0" y="${c.y}" width="${W}" height="${H - c.y}" class="glass"/>` : `<rect x="0" y="0" width="${W}" height="${c.y}" class="glass"/>`) + ln(P(0, c.y), P(W, c.y), "border")
+        + txt(24, 36, kind === "l2g" ? "Luft" : "Glas", "mat", "start") + txt(24, H - 18, kind === "l2g" ? "Glas" : "Luft", "mat", "start");
+      if (lotOn) g += protractor(c, 150, -90, "lot", kind !== "refl") + ln(P(c.x, 22), P(c.x, kind === "refl" ? c.y : H - 22), "lot");
+      g += ray(pin, c) + arc(c, -90, -90 - a, 60) + (lotOn ? arcLab(c, -90, -90 - a, 44, `${a}°`) : "");
+      if (showSol) { const s = kind === "refl" ? fromAng(-90 + bTrue) : fromAng(90 - bTrue); g += ray(c, vadd(c, vmul(s, L)), "ok"); }
+      if (u) { const e = vadd(c, vmul(u, L)); g += ray(c, e, wrong ? "bad" : "user") + `<circle cx="${f1(e.x)}" cy="${f1(e.y)}" r="15" class="handle"/>`; }
+      else if (lotOn) { const e = vadd(c, vmul(kind === "refl" ? fromAng(-30) : fromAng(40), L)); g += `<circle cx="${f1(e.x)}" cy="${f1(e.y)}" r="18" class="handle-ring"/>` + txt(e.x, e.y + 38, "hier ziehen", "slab m"); }
+      svg.innerHTML = g; svg.classList.toggle("live", lotOn && !locked);
+    }
+    function setU(p) {
+      let v = vsub(p, c); if (vlen(v) < 15) return;
+      if (kind === "refl" && v.y > -2) v = P(v.x, -2);
+      v = vnorm(v); const ang = Math.round(angOf(v)); u = fromAng(ang); wrong = false; draw(); api.ready(true);
+    }
+    draw();
+    $("#lotBtn", el).onclick = () => { lotOn = true; $("#lotBtn", el).disabled = true; $("#rayHint", el).textContent = "Jetzt den Strahl mit dem Finger ziehen."; draw(); };
+    function eval_() {
+      if (!u) return { ok: false, msg: "Es fehlt noch der Strahl." };
+      if (kind === "refl") {
+        if (u.x <= 0) return { ok: false, msg: "Der reflektierte Strahl muss auf der anderen Seite des Lots liegen." };
+        const b = Math.acos(Math.min(1, -u.y)) / DEG;
+        return { ok: Math.abs(b - bTrue) <= 3, msg: b > bTrue ? "Dein Reflexionswinkel ist zu groß." : "Dein Reflexionswinkel ist zu klein." };
+      }
+      if (u.y <= 0) return { ok: false, msg: kind === "l2g" ? "Der gebrochene Strahl läuft im Glas weiter, also unterhalb der Grenzfläche." : "Der gebrochene Strahl läuft in der Luft weiter, also unterhalb der Grenzfläche." };
+      if (u.x < 0) return { ok: false, msg: "Das Licht knickt nur ab, es läuft nicht zurück. Der Strahl muss rechts vom Lot weiterlaufen." };
+      const b = Math.acos(Math.min(1, u.y)) / DEG, tol = kind === "l2g" ? 4 : 6;
+      if (Math.abs(b - bTrue) <= tol) return { ok: true };
+      if (kind === "l2g" && b >= a) return { ok: false, msg: "Luft → Glas: Der Strahl muss zum Lot hin gebrochen werden. β muss kleiner sein als α." };
+      if (kind === "g2l" && b <= a) return { ok: false, msg: "Glas → Luft: Der Strahl muss vom Lot weg gebrochen werden. β muss größer sein als α." };
+      return { ok: false, msg: `Die Richtung stimmt, aber der Winkel ist noch ${b > bTrue ? "zu groß" : "zu klein"}.` };
+    }
+    return {
+      check() { const r = eval_(); wrong = !r.ok; draw(); return r; },
+      retry() {},
+      reveal() { lotOn = true; showSol = true; draw(); },
+      lock() { locked = true; $("#lotBtn", el).disabled = true; if (!wrong) showSol = false; draw(); }
+    };
+  },
+
+  /* --- Spiegelbild konstruieren: Geisterkerze an den richtigen Ort ziehen --- */
+  image(t, el, api) {
+    const W = 660, H = 380, mx = 330, O = P(...t.obj), E = P(...t.eye), ch = 110, sol = P(2 * mx - O.x, O.y);
+    let G = P(560, 330), locked = false, show = false, ok = false;
+    el.innerHTML = `<div class="scenewrap"><div class="svgholder"></div><p class="small">Zieh die gestrichelte Kerze. Jedes Kästchen ist gleich groß, du kannst also zählen.</p></div>`;
+    const svg = mkSvg($(".svgholder", el), W, H);
+    dragOn(svg, p => { if (locked || p.x < mx - 10) return false; move(p); }, p => move(p));
+    function draw() {
+      let g = grid(W, H) + mirrorSeg(P(mx, 20), P(mx, H - 20), P(1, 0)) + candle(O.x, O.y, ch) + eye(E.x, E.y, E.x < mx ? -1 : 1);
+      g += txt(mx + 8, 16, "Spiegel", "slab m", "start");
+      if (show) {
+        const T = P(O.x, O.y - ch), T2 = P(sol.x, sol.y - ch);
+        for (const dy of [-8, 8]) { const e = P(E.x + 12, E.y + dy), s = (mx - T2.x) / (e.x - T2.x), M = P(mx, T2.y + s * (e.y - T2.y)); g += ray(T, M) + ray(M, e) + ln(M, T2, "ext"); }
+        g += ln(P(O.x, O.y - 40), P(sol.x, sol.y - 40), "dropline");
+      }
+      g += `<g class="ghostc ${ok ? "ok" : ""}">${candle(G.x, G.y, ch)}</g>`;
+      svg.innerHTML = g; svg.classList.toggle("live", !locked);
+    }
+    function move(p) { G = P(Math.max(mx + 15, Math.min(W - 15, Math.round(p.x / 10) * 10)), Math.max(ch + 10, Math.min(H - 5, Math.round((p.y + ch / 2) / 10) * 10))); draw(); api.ready(true); }
+    draw();
+    return {
+      check() {
+        const dx = G.x - sol.x, dy = G.y - sol.y; ok = Math.abs(dx) <= 12 && Math.abs(dy) <= 12;
+        const msg = Math.abs(dy) > 12 ? "Die Höhe stimmt noch nicht: Das Bild liegt auf derselben Höhe wie die Kerze." : dx > 0 ? "Zu weit vom Spiegel weg. Zähl die Kästchen von der Kerze bis zum Spiegel." : "Zu nah am Spiegel. Zähl die Kästchen von der Kerze bis zum Spiegel.";
+        if (ok) { G = sol; show = true; draw(); }
+        return { ok, msg };
+      },
+      reveal() { G = sol; show = true; draw(); },
+      lock() { locked = true; show = true; draw(); }
+    };
+  },
+
+  /* --- Versuch mit Lichtbox und Halbkreiskörper --- */
+  lab(t, el, api) {
+    const W = 660, H = 400, c = P(330, 200), R = 115, RP = 160, dir = t.dir, max = dir === "l2g" ? 80 : 40;
+    let a = 0, locked = false;
+    const vals = {};
+    el.innerHTML = `<div class="scenewrap"><div class="svgholder"></div>
+      <div class="ctrls"><label for="aRange" class="live">α = <span id="aVal">0</span>°</label><input type="range" id="aRange" min="0" max="${max}" step="1" value="0">
+        <button class="btn ghost small" id="aM">−1°</button><button class="btn ghost small" id="aP">+1°</button></div>
+      <div class="tablewrap"><table class="labtab"><tbody><tr><th>Einfallswinkel α (${dir === "l2g" ? "Luft" : "Glas"})</th>${t.alphas.map(x => `<td>${x}°</td>`).join("")}</tr>
+      <tr><th>Brechungswinkel β (${dir === "l2g" ? "Glas" : "Luft"})</th>${t.alphas.map((x, i) => `<td><input inputmode="decimal" data-i="${i}" aria-label="β bei ${x}°" placeholder="?"></td>`).join("")}</tr></tbody></table></div></div>`;
+    const holder = $(".svgholder", el);
+    function draw() {
+      const b = trueBeta(dir, a);
+      let g = (dir === "l2g" ? `<path d="M${c.x} ${c.y - R} A${R} ${R} 0 0 1 ${c.x} ${c.y + R} Z" class="glass"/>` : `<path d="M${c.x} ${c.y - R} A${R} ${R} 0 0 0 ${c.x} ${c.y + R} Z" class="glass"/>`);
+      g += ln(P(c.x, c.y - R), P(c.x, c.y + R), "border") + ln(P(c.x - 190, c.y), P(c.x + 190, c.y), "lot");
+      // Ring-Winkelmesser (0° auf der Achse, 90° senkrecht)
+      g += `<circle cx="${c.x}" cy="${c.y}" r="${RP}" fill="none" stroke="var(--line)"/>`;
+      for (let k = 0; k < 360; k++) { const rel = ((k + 90) % 180) - 90, aa = Math.abs(rel), len = aa % 10 === 0 ? 12 : aa % 5 === 0 ? 8 : 4, uu = fromAng(k); g += ln(vadd(c, vmul(uu, RP)), vadd(c, vmul(uu, RP - len)), "tick" + (aa % 10 === 0 ? " l" : aa % 5 === 0 ? " m" : "")); if (aa % 10 === 0 && k % 10 === 0) { const p = vadd(c, vmul(uu, RP + 12)); g += `<text x="${f1(p.x)}" y="${f1(p.y + 3.5)}" text-anchor="middle" class="tlab">${90 - Math.abs(90 - (k % 180))}</text>`; } }
+      const S = vadd(c, vmul(fromAng(180 + a), 205));
+      g += ray(S, c) + ray(c, vadd(c, vmul(fromAng(180 - a), 150)), "faint") + ray(c, vadd(c, vmul(fromAng(b), 205)));
+      g += `<rect x="${f1(S.x - 34)}" y="${f1(S.y - 13)}" width="40" height="26" rx="4" class="lbox" transform="rotate(${a} ${f1(S.x)} ${f1(S.y)})"/>`;
+      g += txt(40, 30, dir === "l2g" ? "Luft → Glas" : "Glas → Luft", "slab", "start") + txt(40, 50, "Halbkreiskörper", "slab m", "start");
+      holder.innerHTML = svgWrap(W, H, g);
+      $("#aVal", el).textContent = a;
+    }
+    const rng = $("#aRange", el);
+    rng.oninput = () => { a = +rng.value; draw(); };
+    $("#aM", el).onclick = () => { a = Math.max(0, a - 1); rng.value = a; draw(); };
+    $("#aP", el).onclick = () => { a = Math.min(max, a + 1); rng.value = a; draw(); };
+    const inputs = $$(".labtab input", el);
+    const parse = s => { const v = parseFloat(String(s).replace(",", ".").replace("°", "")); return isNaN(v) ? null : v; };
+    inputs.forEach(i => i.oninput = () => api.ready(inputs.every(x => parse(x.value) !== null)));
+    draw();
+    return {
+      check() {
+        let k = 0;
+        inputs.forEach((inp, i) => { const ok = Math.abs(parse(inp.value) - trueBeta(dir, t.alphas[i])) <= 2.5; inp.classList.toggle("wrong", !ok); inp.classList.toggle("right", ok); if (ok) k++; });
+        return { ok: k === inputs.length, msg: inputs.length > 1 ? `${k} von ${inputs.length} Messwerten passen. Die roten Felder nochmal messen.` : "Der Wert passt noch nicht. Stell genau den Winkel ein und lies am Ring ab, wo der gebrochene Strahl ihn schneidet." };
+      },
+      retry() {},
+      reveal() { inputs.forEach((inp, i) => { if (inp.classList.contains("wrong")) { inp.value = String(Math.round(trueBeta(dir, t.alphas[i]))); inp.classList.remove("wrong"); inp.classList.add("right"); } }); el.insertAdjacentHTML("beforeend", `<p class="solution">Messwerte: ${t.alphas.map(x => `α = ${x}° → β ≈ ${Math.round(trueBeta(dir, x))}°`).join(" · ")}</p>`); },
+      lock() { locked = true; inputs.forEach(i => i.disabled = true); }
+    };
+  },
+
+  /* --- Messwerte ins Diagramm zeichnen --- */
+  plot(t, el, api) {
+    const W = 600, H = 360, x0 = 70, y0 = 310, ymax = t.ymax, sx = 5, sy = 260 / ymax, pts = t.pts;
+    const vals = pts.map(p => p[0] === 0 ? 0 : null); let sel = null, locked = false, wrong = new Set();
+    el.innerHTML = `<div class="scenewrap"><div class="tablewrap"><table class="datatab"><tbody><tr><th>α</th>${pts.map(p => `<td>${p[0]}°</td>`).join("")}</tr><tr><th>β</th>${pts.map(p => `<td>${p[1]}°</td>`).join("")}</tr></tbody></table></div><div class="svgholder"></div>
+      <p class="small">Tippe in die Spalte über einem α-Wert, um den Punkt zu setzen. Ziehen verschiebt ihn. <span class="live" id="pLive"></span></p></div>`;
+    const svg = mkSvg($(".svgholder", el), W, H);
+    const X = a => x0 + a * sx, Y = b => y0 - b * sy;
+    function draw() {
+      let g = "";
+      for (let v = 0; v <= ymax; v += 5) g += ln(P(x0, Y(v)), P(X(90), Y(v)), "sc-grid");
+      for (let v = 0; v <= 90; v += 5) g += ln(P(X(v), Y(0)), P(X(v), Y(ymax)), "sc-grid");
+      g += ln(P(x0, y0), P(X(92), y0), "plot-ax") + ln(P(x0, y0), P(x0, Y(ymax) - 10), "plot-ax");
+      for (let v = 10; v <= 90; v += 10) g += txt(X(v), y0 + 18, v + "°", "tlab");
+      for (let v = 10; v <= ymax; v += 10) g += txt(x0 - 8, Y(v) + 4, v + "°", "tlab", "end");
+      g += txt(X(90), y0 - 8, t.dir === "l2g" ? "α (Luft)" : "α (Glas)", "slab m", "end") + txt(x0 + 8, Y(ymax) - 12, t.dir === "l2g" ? "β (Glas)" : "β (Luft)", "slab m", "start");
+      pts.forEach((p, i) => { g += `<rect x="${X(p[0]) - 14}" y="${Y(ymax)}" width="28" height="${y0 - Y(ymax)}" class="plot-col"/>`; if (vals[i] != null && i === sel) g += ln(P(x0, Y(vals[i])), P(X(p[0]), Y(vals[i])), "plot-guide"); });
+      const done = vals.every(v => v != null);
+      if (done && (locked || vals.every((v, i) => Math.abs(v - pts[i][1]) <= 2))) g += `<polyline points="${pts.map((p, i) => `${X(p[0])},${Y(vals[i])}`).join(" ")}" class="plot-line"/>`;
+      pts.forEach((p, i) => { if (vals[i] != null) g += `<circle cx="${X(p[0])}" cy="${f1(Y(vals[i]))}" r="${i === sel ? 9 : 7}" class="plot-dot ${wrong.has(i) ? "err" : ""}"/>`; });
+      svg.innerHTML = g; svg.classList.toggle("live", !locked);
+      api.ready(vals.every(v => v != null));
+    }
+    dragOn(svg, p => { if (locked) return false; let bi = null, bd = 30; pts.forEach((q, i) => { const d = Math.abs(p.x - X(q[0])); if (d < bd && q[0] !== 0) { bd = d; bi = i; } }); if (bi == null) return false; sel = bi; setY(p); }, p => setY(p));
+    function setY(p) { const v = Math.max(0, Math.min(ymax, Math.round((y0 - p.y) / sy * 2) / 2)); vals[sel] = v; wrong.delete(sel); $("#pLive", el).textContent = `α = ${pts[sel][0]}°: β = ${String(v).replace(".", ",")}°`; draw(); }
+    draw();
+    return {
+      check() { wrong = new Set(); vals.forEach((v, i) => { if (Math.abs(v - pts[i][1]) > 2) wrong.add(i); }); draw(); return { ok: wrong.size === 0, msg: `${wrong.size} Punkt${wrong.size === 1 ? " liegt" : "e liegen"} noch daneben (rot markiert).` }; },
+      reveal() { pts.forEach((p, i) => vals[i] = p[1]); wrong = new Set(); locked = true; draw(); },
+      lock() { locked = true; sel = null; draw(); }
+    };
+  },
+
+  /* --- Lückentext mit Wortbank --- */
+  gap(t, el, api) {
+    const parts = t.txt.split("{}"), n = t.a.length, fill = Array(n).fill(null);
+    const bank = shuffle([...t.a, ...(t.w || [])].map((w, i) => ({ w, i })));
+    let sel = 0, locked = false;
+    el.innerHTML = `<div class="${hasFig(t) ? "split" : ""}">${figBlock(t)}<div class="scenewrap"><p class="gaptext"></p><div class="bank" aria-label="Wörter"></div>
+      <p class="small">Tippe eine Lücke an und dann ein Wort. Tippe ein eingesetztes Wort nochmal an, um es zurückzulegen.</p></div></div>`;
+    const tx = $(".gaptext", el), bk = $(".bank", el);
+    function draw() {
+      tx.innerHTML = parts.map((p, i) => esc(p) + (i < n ? `<button class="gap ${fill[i] ? "filled" : ""} ${i === sel && !locked ? "sel" : ""}" data-g="${i}">${fill[i] ? esc(fill[i].w) : "&nbsp;"}</button>` : "")).join("");
+      bk.innerHTML = bank.map(b => `<button class="chip ${fill.includes(b) ? "used" : ""}" data-b="${b.i}" ${fill.includes(b) || locked ? "disabled" : ""}>${esc(b.w)}</button>`).join("");
+      $$(".gap", tx).forEach(g => g.onclick = () => { if (locked) return; const i = +g.dataset.g; if (fill[i]) fill[i] = null; sel = i; draw(); });
+      $$(".chip", bk).forEach(c => c.onclick = () => { if (locked) return; const b = bank.find(x => x.i === +c.dataset.b); if (sel == null || fill[sel]) sel = fill.findIndex(x => !x); if (sel < 0) return; fill[sel] = b; const nx = fill.findIndex(x => !x); sel = nx < 0 ? null : nx; draw(); });
+      api.ready(fill.every(Boolean));
+    }
+    draw();
+    const isOk = i => fill[i] && fill[i].w.toLowerCase() === t.a[i].toLowerCase();
+    return {
+      check() { const k = fill.filter((_, i) => isOk(i)).length; return { ok: k === n, msg: `${k} von ${n} Lücken stimmen. Die falschen Wörter habe ich zurückgelegt.` }; },
+      retry() { fill.forEach((_, i) => { if (!isOk(i)) fill[i] = null; }); sel = fill.findIndex(x => !x); draw(); },
+      reveal() { locked = true; tx.innerHTML = parts.map((p, i) => esc(p) + (i < n ? `<span class="gap ${isOk(i) ? "right" : "wrong"}">${esc(t.a[i])}</span>` : "")).join(""); bk.innerHTML = ""; },
+      lock() { locked = true; draw(); $$(".gap", tx).forEach((g, i) => g.classList.add(isOk(i) ? "right" : "wrong")); }
+    };
+  }
+};
+/* ============ AUSWERTUNG NACH DEM BOSSFIGHT ============ */
+// Thema jeder Bossaufgabe (null = gemischt, zählt nur im Gesamtergebnis)
+const BOSS_TOPIC = [null, "spiegel", null, "glas", null, "bild", "glas", "glas", "spiegel"];
+const SKILL = { wissen: "Wissen und Fachbegriffe", zeichnen: "Zeichnen und Konstruieren", messen: "Messen und Rechnen", erklaeren: "Erklären in ganzen Sätzen" };
+const skillOf = t => ["ray", "mirror", "image", "plot"].includes(t.t) ? "zeichnen" : ["num", "lab"].includes(t.t) ? "messen" : t.t === "free" ? "erklaeren" : "wissen";
+const topicOf = t => t.st === "boss" ? BOSS_TOPIC[+t.id.split("-")[1]] : t.st;
+const TOPIC_TIPS = {
+  quelle: "Erkläre jemandem laut, warum wir einen Gegenstand sehen: Lichtquelle, Gegenstand, Auge. Dazu die drei Lichtbündel (parallel, auseinanderlaufend, zusammenlaufend) skizzieren.",
+  spiegel: "Zeichne drei Reflexionen ins Heft: Auftreffpunkt, Lot, Einfallswinkel messen, gleich großen Winkel auf der anderen Seite abtragen. Immer vom Lot aus messen, nie von der Spiegelfläche.",
+  winkel: "Merke dir drei Sätze: 3 Spiegelbilder bei 90°. Der Strahl kommt parallel zurück. Die beiden Einfallswinkel ergeben zusammen 90°.",
+  bild: "Konstruiere ein Spiegelbild auf Karopapier: Kästchen bis zum Spiegel zählen, gleich weit dahinter abtragen. Dann erkläre ohne Spickzettel, warum das Bild virtuell ist (rückwärtige Verlängerungen).",
+  glas: "Sag den Merksatz laut: „Luft → Glas: zum Lot hin, β ist kleiner als α.“ Beschrifte eine Brechungsskizze mit Lot, α, β, einfallendem, gebrochenem und reflektiertem Strahl.",
+  rueck: "Lege eine kleine Tabelle an: Luft → Glas zum Lot hin, Glas → Luft vom Lot weg, bei 0° keine Brechung. Der Lichtweg ist umkehrbar."
+};
+const SKILL_TIPS = {
+  wissen: "Geh die Lernkarten und die 5 goldenen Regeln am Abend vor dem Test noch einmal durch.",
+  zeichnen: "Leg Geodreieck und Bleistift bereit und zeichne immer zuerst das Lot. Danach erst messen und den zweiten Strahl abtragen.",
+  messen: "Prüfe bei jedem Winkel: Ist er zum Lot gemessen? Wenn er zur Fläche gemessen ist, rechne 90° minus den Wert.",
+  erklaeren: "Erklärungen in drei Schritten: Was passiert mit dem Licht? Welche Regel gilt? Welche Fachbegriffe gehören dazu? Mindestens 4 ganze Sätze."
+};
+function gradeOf(p) {
+  // ungefähre Notenskala, wie sie in vielen Klassenarbeiten benutzt wird
+  if (p >= 0.87) return { n: "1", w: "sehr gut" };
+  if (p >= 0.73) return { n: "2", w: "gut" };
+  if (p >= 0.59) return { n: "3", w: "befriedigend" };
+  if (p >= 0.45) return { n: "4", w: "ausreichend" };
+  if (p >= 0.18) return { n: "5", w: "mangelhaft" };
+  return { n: "6", w: "ungenügend" };
+}
+function buildReport(won, results, jokersUsed) {
+  const right = results.filter(r => r.ok).length, n = results.length, p = n ? right / n : 0;
+  const topics = {}, skills = {};
+  for (const r of results) {
+    const tp = topicOf(r.t), sk = skillOf(r.t);
+    if (tp) { topics[tp] = topics[tp] || { ok: 0, n: 0 }; topics[tp].n++; if (r.ok) topics[tp].ok++; }
+    skills[sk] = skills[sk] || { ok: 0, n: 0 }; skills[sk].n++; if (r.ok) skills[sk].ok++;
+  }
+  // Für Themen, die im Kampf kaum vorkamen, zählen zusätzlich die Ergebnisse aus den Hallen.
+  const rows = ROUTE.map(id => {
+    const b = topics[id] || { ok: 0, n: 0 }, h = S.stats[id] || { answered: 0, correct: 0 };
+    const tot = b.n * 2 + h.answered, ok = b.ok * 2 + h.correct; // Bossaufgaben zählen doppelt
+    return { id, b, h, p: tot ? ok / tot : null };
+  });
+  const strong = rows.filter(r => r.p != null && r.p >= 0.8).map(r => r.id);
+  const weak = rows.filter(r => r.p != null && r.p < 0.65).sort((a, b) => a.p - b.p).map(r => r.id);
+  const weakSkills = Object.entries(skills).filter(([k, v]) => v.n >= 1 && v.ok / v.n < 0.65).map(([k]) => k);
+  const strongSkills = Object.entries(skills).filter(([k, v]) => v.n >= 2 && v.ok / v.n >= 0.8).map(([k]) => k);
+  return { at: Date.now(), won, right, n, p, grade: gradeOf(p), jokersUsed, topics, skills, rows: rows.map(r => ({ id: r.id, p: r.p, b: r.b })), strong, weak, weakSkills, strongSkills,
+    wrong: results.filter(r => !r.ok).map(r => r.t.id) };
+}
+function reportHTML(rep) {
+  const pct = Math.round(rep.p * 100);
+  const lead = rep.p >= 0.87 ? "Hervorragend! Du beherrschst die Optik sicher. So kannst du entspannt in den Test gehen."
+    : rep.p >= 0.73 ? "Richtig gut! Fast alles sitzt. Mit ein bisschen Feinschliff bei den Schwächen unten wird es eine sehr gute Arbeit."
+    : rep.p >= 0.59 ? "Solide Grundlage. Ein paar Themen wackeln noch. Übe gezielt die Punkte unten, dann geht da noch einiges."
+    : rep.p >= 0.45 ? "Du bist auf dem Weg, aber einige Grundregeln sitzen noch nicht. Nimm dir die Schwächen unten einzeln vor und spiele die Hallen nochmal."
+    : "Das war noch schwer. Kein Problem: Fang mit den Lernkarten an, spiele dann die Hallen der Reihe nach und versuche es danach erneut.";
+  const bar = p => `<span class="pbar"><i style="width:${p == null ? 0 : Math.round(p * 100)}%;background:${p == null ? "transparent" : p >= 0.8 ? "var(--ok)" : p >= 0.65 ? "var(--gold)" : "var(--bad)"}"></i></span>`;
+  const tname = id => STATIONS[id].zone.replace(/^Aufwärmen: /, "");
+  const tips = [...rep.weak.slice(0, 3).map(id => ({ h: tname(id), t: TOPIC_TIPS[id], id })), ...rep.weakSkills.slice(0, 2).map(k => ({ h: SKILL[k], t: SKILL_TIPS[k] }))];
+  if (!tips.length) tips.push({ h: "Dranbleiben", t: "Spiel am Tag vor dem Test noch einmal gegen den Schattenfürsten. Wenn du wieder gewinnst, bist du startklar." });
+  return `<section class="card report">
+    <div class="rep-top"><div class="rep-grade"><span class="rg-n">${rep.grade.n}</span><span class="rg-w">${rep.grade.w}</span></div>
+      <div class="rep-sum"><p class="kicker">Deine Auswertung · Probetest</p><h2>${rep.right} von ${rep.n} Aufgaben richtig (${pct} %)</h2>
+      <p>${lead}</p><p class="small">Die Note ist eine ungefähre Einschätzung nach einer üblichen Notenskala, keine echte Bewertung. ${rep.jokersUsed ? `Du hast ${rep.jokersUsed} Joker benutzt.` : "Ganz ohne Joker!"}</p></div></div>
+    <div class="rep-cols">
+      <div><h3>Das kannst du schon</h3>${rep.strong.length || rep.strongSkills.length ? `<ul class="replist good">${rep.strong.map(id => `<li>${esc(tname(id))}</li>`).join("")}${rep.strongSkills.map(k => `<li>${esc(SKILL[k])}</li>`).join("")}</ul>` : `<p class="small">Noch kein Thema ganz sicher. Das kommt mit dem Üben.</p>`}</div>
+      <div><h3>Hier lohnt sich Üben</h3>${rep.weak.length || rep.weakSkills.length ? `<ul class="replist bad">${rep.weak.map(id => `<li>${esc(tname(id))}</li>`).join("")}${rep.weakSkills.map(k => `<li>${esc(SKILL[k])}</li>`).join("")}</ul>` : `<p class="small">Keine echten Schwächen gefunden. Stark!</p>`}</div>
+    </div>
+    <h3>Themen im Überblick</h3>
+    <div class="ptable">${rep.rows.map(r => `<div class="prow"><span class="pz" style="--z:${STATIONS[r.id].color}">${esc(tname(r.id))}</span>${bar(r.p)}<span class="pv">${r.p == null ? "noch nicht geübt" : Math.round(r.p * 100) + " %"}${r.b.n ? ` · im Kampf ${r.b.ok}/${r.b.n}` : ""}</span></div>`).join("")}</div>
+    <p class="small">Die Balken verbinden den Bossfight (zählt doppelt) mit allem, was du in den Hallen gelöst hast.</p>
+    <h3>So lernst du weiter</h3>
+    <ol class="reptips">${tips.map(x => `<li><b>${esc(x.h)}:</b> ${esc(x.t)}${x.id ? ` <button class="linkbtn" data-hall="${x.id}">Halle üben</button>` : ""}</li>`).join("")}
+      ${rep.wrong.length ? `<li><b>Logbuch:</b> ${rep.wrong.length} Aufgabe${rep.wrong.length === 1 ? "" : "n"} aus dem Kampf ${rep.wrong.length === 1 ? "liegt" : "liegen"} im Logbuch. Wiederhole sie, bis es leer ist. <button class="linkbtn" data-hall="diary">Zum Logbuch</button></li>` : ""}</ol>
+  </section>`;
+}
+function bindReport() {
+  $$("[data-hall]").forEach(b => b.onclick = () => b.dataset.hall === "diary" ? diary() : stationIntro(b.dataset.hall));
+}
+function reportPage() {
+  const rep = S.reports[S.reports.length - 1];
+  app.innerHTML = `<div class="crumbs"><button class="btn ghost" id="back">← Karte</button></div>
+  <h2 class="pagetitle">Auswertung</h2><p class="lead">Dein letzter Kampf gegen den Schattenfürsten vom ${new Date(rep.at).toLocaleString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} Uhr.</p>
+  ${reportHTML(rep)}
+  ${S.reports.length > 1 ? `<section class="card"><h3>Deine bisherigen Probetests</h3><ul class="plist">${S.reports.slice().reverse().map(r => `<li>${new Date(r.at).toLocaleString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}: ${r.right} von ${r.n} richtig · Note etwa ${r.grade.n}${r.won ? " · gewonnen" : ""}</li>`).join("")}</ul></section>` : ""}`;
+  $("#back").onclick = home; bindReport(); window.scrollTo(0, 0);
+}
+/* ============ HILFSFUNKTIONEN ============ */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const app = document.getElementById("app");
+const fmt = n => String(n).replace(".", ",");
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const ALL_TASKS = {};
+for (const id of ROUTE) STATIONS[id].tasks.forEach((t, i) => { t.id = id + "-" + i; t.st = id; ALL_TASKS[t.id] = t; });
+BOSS_TASKS.forEach((t, i) => { t.id = "boss-" + i; t.st = "boss"; ALL_TASKS[t.id] = t; });
+
+/* ============ SPEICHER ============ */
+const LS = "lichtstrahl-expedition-v1";
+function blank() { return { v: 1, name: "", stamps: {}, stats: {}, diary: [], mastered: {}, time: 0, log: [], boss: { tries: 0, wins: 0, best: null }, reports: [], unlockAll: false }; }
+let S = (() => { try { const s = JSON.parse(localStorage.getItem(LS)); if (s && s.v === 1) return Object.assign(blank(), s); } catch (e) {} return blank(); })();
+function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
+function stat(id) { return S.stats[id] || (S.stats[id] = { answered: 0, correct: 0, first: 0, hints: 0 }); }
+let R = null;
+setInterval(() => { if (R && document.visibilityState === "visible") { S.time += 5; save(); } }, 5000);
+
+/* ============ GRAFIK: Kristall, Lumo, Schattenfürst ============ */
+function crystalSVG(color, size = 52, label = "", dim = false) {
+  return `<svg viewBox="0 0 60 60" width="${size}" height="${size}" class="crystal" aria-hidden="true"><g opacity="${dim ? 0.35 : 1}">
+    <path d="M30 3 L50 18 L44 55 L16 55 L10 18 Z" class="cr-f" fill="${color}"/>
+    <path d="M10 18 L30 26 L50 18 M30 26 L30 55" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1.4"/>
+    <path d="M30 3 L20 14 L30 26 Z" fill="rgba(255,255,255,.45)"/>
+    ${label ? `<text x="30" y="46" text-anchor="middle" class="cr-n" font-size="17">${label}</text>` : ""}</g></svg>`;
+}
+function lumoSVG(x, y, s = 1) {
+  return `<g class="lumo" transform="translate(${x} ${y}) scale(${s})"><circle r="16" fill="#ffd15c" filter="url(#glow)"/><circle r="11" fill="#fff4c2"/>
+    <circle cx="-4" cy="-2" r="2.2" fill="#14183a"/><circle cx="4" cy="-2" r="2.2" fill="#14183a"/><path d="M-4 4 Q0 7 4 4" stroke="#14183a" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`;
+}
+function shadowSVG(size = 150) {
+  return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true"><g class="shadowlord" style="transform-origin:60px 60px">
+    <path d="M60 8 C88 8 104 34 102 62 C100 84 112 98 108 112 C96 104 90 112 80 106 C72 112 66 104 60 110 C54 104 48 112 40 106 C30 112 24 104 12 112 C8 98 20 84 18 62 C16 34 32 8 60 8 Z" class="sl-body"/>
+    <path d="M38 52 L52 58 L38 60 Z M82 52 L68 58 L82 60 Z" class="sl-eye"/><path d="M44 80 Q60 72 76 80" stroke="#ffd15c" stroke-width="2.5" fill="none" opacity=".6"/>
+    <path d="M30 20 L40 32 M90 20 L80 32 M60 4 L60 18" stroke="#8a5bb8" stroke-width="3" stroke-linecap="round"/></g></svg>`;
+}
+
+/* ============ KARTE ============ */
+const NODES = { quelle: [90, 330], spiegel: [230, 250], winkel: [380, 310], bild: [520, 225], glas: [640, 300], rueck: [755, 205], boss: [860, 135] };
+const unlocked = i => S.unlockAll || i === 0 || !!S.stamps[ROUTE[i - 1]];
+const bossOpen = () => S.unlockAll || ROUTE.every(id => S.stamps[id]);
+const totalStars = () => ROUTE.reduce((a, id) => a + (S.stamps[id] ? S.stamps[id].stars : 0), 0);
+function pathThrough(ids) {
+  const p = ids.map(id => NODES[id]); let d = `M${p[0][0]} ${p[0][1]}`;
+  for (let i = 1; i < p.length; i++) { const [x0, y0] = p[i - 1], [x1, y1] = p[i], mx = (x0 + x1) / 2; d += ` C${mx} ${y0} ${mx} ${y1} ${x1} ${y1}`; }
+  return d;
+}
+function nightMap() {
+  const all = [...ROUTE, "boss"], doneN = ROUTE.filter(id => S.stamps[id]).length, cur = ROUTE.findIndex((id, i) => unlocked(i) && !S.stamps[id]);
+  let stars = ""; for (let i = 0; i < 70; i++) { const x = (i * 137.5) % 1000, y = (i * 61.7) % 190, r = (i % 3) * 0.5 + 0.6; stars += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="#fff" opacity="${0.3 + (i % 5) * 0.12}"/>`; }
+  const won = S.boss.wins > 0;
+  let g = `<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070a1e"/><stop offset="1" stop-color="#1b1f4a"/></linearGradient>
+    <linearGradient id="beamg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></linearGradient></defs>
+    <rect width="1000" height="420" fill="url(#sky)"/>${stars}
+    <path d="M0 360 C150 330 260 380 420 355 C560 335 700 372 1000 345 L1000 420 L0 420 Z" fill="#101436"/>
+    <path d="M780 260 C820 190 920 180 1000 200 L1000 420 L760 420 Z" fill="#171c44"/>`;
+  // Leuchtturm
+  g += `<g><path d="M846 150 L874 150 L882 262 L838 262 Z" fill="#e9e6f5"/><path d="M842 190 L878 190 L880 208 L840 208 Z M839 228 L881 228 L882 244 L838 244 Z" fill="#c0395a"/>
+    <rect x="842" y="118" width="36" height="32" rx="4" fill="${won ? "#ffd15c" : "#2a2f5e"}" ${won ? 'filter="url(#glow)"' : ""}/><path d="M836 118 L860 96 L884 118 Z" fill="#3a2a66"/></g>`;
+  if (won) g += `<g class="beam"><path d="M860 128 L1000 70 L1000 190 Z" fill="url(#beamg)"/><path d="M860 128 L720 70 L720 190 Z" fill="url(#beamg)" transform="rotate(180 860 128) scale(1 1)" opacity=".0"/></g>`;
+  else g += `<g transform="translate(905 120)" opacity=".9">${shadowSVG(70).replace('<svg viewBox="0 0 120 120" width="70" height="70" aria-hidden="true">', '<svg viewBox="0 0 120 120" x="-35" y="-35" width="70" height="70">')}</g>`;
+  g += `<path d="${pathThrough(all)}" class="nm-path"/>`;
+  const litIds = all.slice(0, Math.max(1, doneN + 1));
+  if (doneN > 0) g += `<path d="${pathThrough(litIds)}" class="nm-lit"/>`;
+  all.forEach((id, i) => {
+    const [x, y] = NODES[id], isBoss = id === "boss", open = isBoss ? bossOpen() : unlocked(i), done = !isBoss && S.stamps[id];
+    const col = isBoss ? "#c38bf0" : STATIONS[id].color, name = isBoss ? "Leuchtturm" : STATIONS[id].name.replace(/^(Die|Der|Das) /, "");
+    g += `<g class="nm-st ${open ? "open" : "locked"}" data-go="${id}" role="button" tabindex="${open ? 0 : -1}" aria-label="${esc(isBoss ? "Bossfight" : STATIONS[id].name)}">
+      ${i === cur ? `<circle cx="${x}" cy="${y}" r="26" class="nm-pulse"/>` : ""}
+      <circle cx="${x}" cy="${y}" r="30" fill="transparent"/>
+      ${isBoss ? "" : `<g transform="translate(${x - 21} ${y - 24})">${crystalSVG(open ? col : "#3c4166", 42, done ? "✓" : String(i + 1), !open)}</g>`}
+      <text x="${x}" y="${y + (isBoss ? 150 : 38)}" text-anchor="middle" class="nm-lab">${esc(name)}</text>
+      ${!isBoss && done ? `<text x="${x}" y="${y + 53}" text-anchor="middle" class="nm-sub" fill="#ffd15c">${"★".repeat(done.stars)}${"☆".repeat(3 - done.stars)}</text>` : ""}</g>`;
+  });
+  const lid = cur >= 0 ? ROUTE[cur] : (bossOpen() && !won ? "boss" : null);
+  if (lid) { const [lx, ly] = NODES[lid]; g += lumoSVG(lid === "boss" ? lx - 40 : lx + 30, ly - 34, 1); }
+  return `<svg viewBox="0 0 1000 420" class="nightmap" role="img" aria-label="Reisekarte">${g}</svg>`;
+}
+
+/* ============ STARTSEITE ============ */
+function home() {
+  R = null;
+  const diaryN = S.diary.length, won = S.boss.wins > 0;
+  app.innerHTML = `
+  <header class="top">
+    <div class="brand"><h1>Lichtstrahl-Expedition</h1><p class="sub">${S.name ? `Lichtlotse ${esc(S.name)} · ` : ""}${totalStars()} von 18 Sternen · ${Object.keys(S.stamps).length} von 6 Lichtkristallen</p></div>
+    <nav class="topnav">
+      <button class="btn ghost" data-nav="atlas">Lernkarten</button>
+      ${S.reports.length ? `<button class="btn ghost" data-nav="report">Auswertung</button>` : ""}
+      <button class="btn ghost" data-nav="diary">Logbuch${diaryN ? ` <span class="badge">${diaryN}</span>` : ""}</button>
+    </nav>
+  </header>
+  ${!S.name ? `<form class="card namecard" id="nameForm"><label for="nameIn">Wie heißt du, Lichtlotse?</label><div class="row"><input id="nameIn" maxlength="20" autocomplete="off" placeholder="Dein Name"><button class="btn primary">Los</button></div></form>` : ""}
+  <div class="story-box"><svg viewBox="-24 -24 48 48" width="64" height="64" class="lumo-s"><defs><filter id="glow2"><feGaussianBlur stdDeviation="3"/></filter></defs>${lumoSVG(0, 0, 1).replace('filter="url(#glow)"', "")}</svg>
+    <p>${won ? `Der Leuchtturm strahlt wieder! Lumo und du habt den Schattenfürsten besiegt. Du kannst jederzeit nochmal kämpfen oder einzelne Hallen wiederholen.` : `Der Schattenfürst hat den Leuchtturm verdunkelt. Nur ein einziger Lichtstrahl ist entkommen: <b>Lumo</b>. Führe ihn als Lichtlotse durch sechs Hallen zurück zum Leuchtturm. In jeder Halle wartet ein Lichtkristall. Mit allen sechs Kristallen kannst du den Schattenfürsten herausfordern.`}</p></div>
+  <section class="card mapcard">${nightMap()}<p class="maphint">Tippe auf eine Halle. Jede Halle schaltet die nächste frei.</p></section>
+  <section class="stations">${ROUTE.map((id, i) => stationCard(id, i)).join("")}
+    <button class="stcard bosscard ${bossOpen() ? "" : "locked"}" data-go="boss" ${bossOpen() ? "" : "disabled"}>
+      <span class="bossicon">${shadowSVG(48)}</span>
+      <span class="stbody"><span class="stzone">Endgegner · Probetest</span><span class="stname">Der Schattenfürst</span>
+      <span class="stplace">${bossOpen() ? (S.boss.wins ? `Besiegt (${S.boss.wins}×). Bestes Ergebnis: ${S.boss.best}` : "Bereit, wenn du es bist.") : "Sammle alle 6 Lichtkristalle, um ihn herauszufordern."}</span></span></button>
+  </section>
+  <footer class="foot"><button class="linkbtn" data-nav="parents">Für Eltern</button></footer>`;
+  $$("[data-go]").forEach(el => { const go = () => { const id = el.dataset.go; if (id === "boss") { if (bossOpen()) bossIntro(); else toast("Der Schattenfürst versteckt sich noch. Sammle zuerst alle 6 Lichtkristalle."); } else { const i = ROUTE.indexOf(id); if (unlocked(i)) stationIntro(id); else toast("Diese Halle ist noch dunkel. Schließ zuerst die vorherige ab."); } }; el.addEventListener("click", go); el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); });
+  $$("[data-nav]").forEach(b => b.addEventListener("click", () => ({ atlas, diary, parents, report: reportPage })[b.dataset.nav]()));
+  const f = $("#nameForm"); if (f) f.addEventListener("submit", e => { e.preventDefault(); S.name = $("#nameIn").value.trim(); save(); home(); });
+  window.scrollTo(0, 0);
+}
+function stationCard(id, i) {
+  const st = STATIONS[id], done = S.stamps[id], open = unlocked(i);
+  const stars = done ? "★".repeat(done.stars) + "☆".repeat(3 - done.stars) : "☆☆☆";
+  return `<button class="stcard ${open ? "" : "locked"}" data-go="${id}" style="--z:${st.color}" ${open ? "" : "disabled"}>
+    <span class="stnum cr">${crystalSVG(open ? st.color : "#9aa0c4", 52, done ? "✓" : String(i + 1), !open)}</span>
+    <span class="stbody"><span class="stzone">${esc(st.zone)}</span>
+    <span class="stname">${esc(st.name)}</span><span class="stplace">${esc(st.place)}</span></span>
+    <span class="ststars" aria-label="${done ? done.stars : 0} von 3 Sternen">${open ? stars : "gesperrt"}</span></button>`;
+}
+function toast(msg) {
+  let t = $(".toast"); if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+/* ============ LERNKARTE / INTRO ============ */
+function cardHTML(id) {
+  const st = STATIONS[id];
+  return `<div class="lernkarte" style="--z:${st.color}"><div class="lk-head"><span class="lk-zone">${esc(st.zone)}</span><h3>${esc(st.name)}</h3></div>
+    ${st.fig ? `<div class="lk-fig">${FIG[st.fig.k](st.fig)}${st.fig.cap ? `<p class="figcap">${esc(st.fig.cap)}</p>` : ""}</div>` : ""}
+    <dl>${Object.entries(st.card).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>`;
+}
+function stationIntro(id) {
+  const st = STATIONS[id], done = S.stamps[id];
+  app.innerHTML = `<div class="crumbs"><button class="btn ghost" id="back">← Karte</button></div>
+  <section class="intro" style="--z:${st.color}">
+    <div class="introtext"><p class="kicker">Halle ${ROUTE.indexOf(id) + 1} · ${esc(st.place)}</p><h2>${esc(st.name)}</h2><p class="story">${esc(st.intro)}</p>
+      <p class="meta">${st.round} Aufgaben · etwa ${st.round + 3} Minuten${done ? ` · bisher ${"★".repeat(done.stars)}` : ""}</p>
+      <div class="row"><button class="btn primary big" id="go">Halle betreten</button></div>
+      <p class="small">Lies dir vorher die Lernkarte durch. Bei jeder Aufgabe gibt es Tipps, aber jeder Tipp kostet einen Stern-Punkt.</p></div>
+    <div class="introside">${crystalSVG(st.color, 120)}</div>
+  </section>${cardHTML(id)}`;
+  $("#back").onclick = home; $("#go").onclick = () => startStation(id);
+  window.scrollTo(0, 0);
+}
+function atlas() {
+  app.innerHTML = `<div class="crumbs"><button class="btn ghost" id="back">← Karte</button></div>
+  <h2 class="pagetitle">Lernkarten</h2><p class="lead">Alles Wichtige für den Optik-Test auf einen Blick. Gut zum Wiederholen am Abend vorher.</p>
+  <div class="method card"><h3>Die 5 goldenen Regeln</h3><ol>
+    <li><b>Immer vom Lot aus messen.</b> Das Lot steht senkrecht auf Spiegel oder Grenzfläche.</li>
+    <li><b>Spiegel:</b> Einfallswinkel = Reflexionswinkel.</li>
+    <li><b>Luft → Glas:</b> zum Lot hin (β &lt; α). <b>Glas → Luft:</b> vom Lot weg (β &gt; α).</li>
+    <li><b>Bei 0°</b> (entlang des Lotes) gibt es keine Brechung.</li>
+    <li><b>Spiegelbild:</b> gleich groß, gleich weit hinter dem Spiegel, virtuell.</li></ol></div>
+  <div class="atlasgrid">${ROUTE.map(cardHTML).join("")}</div>`;
+  $("#back").onclick = home; window.scrollTo(0, 0);
+}
+
+/* ============ RUNDEN ============ */
+function startStation(id) {
+  const st = STATIONS[id];
+  R = { kind: "station", id, st, n: st.round, i: 0, target: 1.4, used: new Set(), pts: 0, correct: 0, log: [] };
+  nextStation();
+}
+function pickStationTask() {
+  const pool = R.st.tasks.filter(t => !R.used.has(t.id));
+  const must = pool.find(t => t.must && !S.mastered[t.id]);
+  if (must && R.i >= 1) return must;
+  let best = null, bs = 1e9;
+  for (const t of pool) { const sc = Math.abs(t.l - R.target) + (S.mastered[t.id] ? 0.9 : 0) + Math.random() * 0.7; if (sc < bs) { bs = sc; best = t; } }
+  return best;
+}
+function nextStation() {
+  if (R.i >= R.n) return finishStation();
+  const t = pickStationTask(); R.used.add(t.id);
+  const dots = Array.from({ length: R.n }, (_, k) => `<span class="pdot ${k < R.i ? (R.log[k] ? "ok" : "bad") : k === R.i ? "now" : ""}"></span>`).join("");
+  showTask(t, {
+    head: `<div class="taskhead" style="--z:${R.st.color}"><button class="btn ghost small" id="quit">← Abbrechen</button><div class="tinfo"><b>${esc(R.st.name)}</b><span>Aufgabe ${R.i + 1} von ${R.n}</span></div><div class="pdots">${dots}</div></div>`,
+    tries: 2, onDone: res => {
+      record(t, res); R.log.push(res.ok); R.pts += res.pts; if (res.ok) R.correct++;
+      R.target = Math.max(1, Math.min(3, R.target + (res.ok ? (res.hints === 0 && res.attempt === 1 ? 0.7 : 0.2) : -0.8)));
+      R.i++; nextStation();
+    }
+  });
+}
+function finishStation() {
+  const ratio = R.pts / (3 * R.n), passed = R.correct >= Math.ceil(R.n / 2);
+  const stars = ratio >= 0.78 ? 3 : ratio >= 0.5 ? 2 : 1;
+  const id = R.id, prev = S.stamps[id], st = STATIONS[id];
+  if (passed) S.stamps[id] = { stars: Math.max(stars, prev ? prev.stars : 0), at: Date.now() };
+  S.log.push({ at: Date.now(), what: st.name, correct: R.correct, n: R.n, stars: passed ? stars : 0 }); save();
+  const nextId = ROUTE[ROUTE.indexOf(id) + 1], last = S.log[S.log.length - 1];
+  R = null;
+  app.innerHTML = `<section class="result card">
+    ${passed ? `<div class="stampin">${crystalSVG(st.color, 130)}</div><h2>Lichtkristall gefunden!</h2>` : `<h2>Fast geschafft</h2>`}
+    <p class="bigstars" aria-label="${passed ? stars : 0} Sterne">${passed ? "★".repeat(stars) + "☆".repeat(3 - stars) : "☆☆☆"}</p>
+    <p class="lead">${last.correct} von ${last.n} Aufgaben richtig.
+    ${passed ? (stars === 3 ? "Stark, volle Punktzahl!" : "Für 3 Sterne: Aufgaben beim ersten Versuch und ohne Tipps lösen.") : `Für den Kristall brauchst du mindestens ${Math.ceil(st.round / 2)} richtige Aufgaben. Lies die Lernkarte nochmal und versuch es erneut. Die Aufgaben sind jedes Mal etwas anders.`}</p>
+    <div class="row center">
+      <button class="btn ghost" id="again">Nochmal spielen</button>
+      ${passed && nextId ? `<button class="btn primary" id="next">Weiter: ${esc(STATIONS[nextId].name)}</button>` : ""}
+      ${passed && !nextId ? `<button class="btn primary" id="boss">Zum Schattenfürsten</button>` : ""}
+      <button class="btn ghost" id="map">Zur Karte</button></div></section>`;
+  $("#again").onclick = () => stationIntro(id); $("#map").onclick = home;
+  if ($("#next")) $("#next").onclick = () => stationIntro(nextId);
+  if ($("#boss")) $("#boss").onclick = bossIntro;
+  window.scrollTo(0, 0);
+}
+function record(t, res) {
+  const s = stat(t.st); s.answered++; if (res.ok) s.correct++; if (res.ok && res.attempt === 1 && res.hints === 0) s.first++; s.hints += res.hints;
+  if (res.ok) S.mastered[t.id] = (S.mastered[t.id] || 0) + 1;
+  else if (!S.diary.includes(t.id)) S.diary.push(t.id);
+  if (res.ok && R && R.kind === "review") S.diary = S.diary.filter(x => x !== t.id);
+  save();
+}
+const stName = st => st === "boss" ? "Schattenfürst" : STATIONS[st].name;
+const stColor = st => st === "boss" ? "var(--boss)" : STATIONS[st].color;
+
+/* ---------- Logbuch (Fehlertraining) ---------- */
+function diary() {
+  const items = S.diary.map(id => ALL_TASKS[id]).filter(Boolean);
+  app.innerHTML = `<div class="crumbs"><button class="btn ghost" id="back">← Karte</button></div>
+  <h2 class="pagetitle">Logbuch</h2>
+  <p class="lead">${items.length ? `Hier sammeln sich Aufgaben, die noch nicht geklappt haben. Wenn du sie in der Wiederholung richtig löst, verschwinden sie.` : "Dein Logbuch ist leer. Entweder hast du alles richtig, oder die Reise hat gerade erst begonnen."}</p>
+  ${items.length ? `<div class="row"><button class="btn primary big" id="rev">Wiederholen (${Math.min(8, items.length)} Aufgaben)</button></div>
+  <ul class="dlist">${items.map(t => `<li><span class="dz" style="--z:${stColor(t.st)}">${esc(stName(t.st))}</span>${esc(t.q)}</li>`).join("")}</ul>` : ""}`;
+  $("#back").onclick = home;
+  if ($("#rev")) $("#rev").onclick = () => { R = { kind: "review", q: shuffle(items).slice(0, 8), i: 0, ok: 0 }; nextReview(); };
+  window.scrollTo(0, 0);
+}
+function nextReview() {
+  if (R.i >= R.q.length) { const n = R.q.length, ok = R.ok; S.log.push({ at: Date.now(), what: "Wiederholung", correct: ok, n, stars: 0 }); save(); R = null;
+    app.innerHTML = `<section class="result card"><h2>Wiederholung geschafft</h2><p class="lead">${ok} von ${n} richtig. ${S.diary.length ? `Noch ${S.diary.length} Aufgaben im Logbuch.` : "Dein Logbuch ist jetzt leer!"}</p><div class="row center"><button class="btn primary" id="map">Zur Karte</button><button class="btn ghost" id="d">Logbuch</button></div></section>`;
+    $("#map").onclick = home; $("#d").onclick = diary; return; }
+  const t = R.q[R.i];
+  showTask(t, { head: `<div class="taskhead"><button class="btn ghost small" id="quit">← Abbrechen</button><div class="tinfo"><b>Wiederholung</b><span>${R.i + 1} von ${R.q.length}</span></div></div>`,
+    tries: 2, onDone: res => { record(t, res); if (res.ok) R.ok++; R.i++; nextReview(); } });
+}
+
+/* ---------- Bossfight ---------- */
+function bossIntro() {
+  app.innerHTML = `<div class="crumbs"><button class="btn ghost" id="back">← Karte</button></div>
+  <section class="bossintro card"><div class="bossbig">${shadowSVG(160)}</div>
+    <div><p class="kicker">Endgegner · Probetest</p><h2>Der Schattenfürst</h2>
+    <p class="story">Am Leuchtturm wartet der Schattenfürst. Er hat alle Regeln der Optik verdreht und hofft, dass du 'zum Lot' und 'vom Lot' verwechselst. Nur mit sicherem Wissen bringst du den Leuchtturm wieder zum Strahlen.</p>
+    <ul class="rules"><li>Jede richtige Antwort ist ein Lichtblitz. <b>10 Treffer</b> und der Schattenfürst ist besiegt.</li>
+    <li>Jede falsche Antwort kostet ein Herz. Du hast <b>4 Herzen</b>.</li>
+    <li>Wie im echten Test gibt es nur <b>einen Versuch</b> pro Aufgabe und nur <b>3 Joker</b> (Tipps) für den ganzen Kampf.</li>
+    <li>Bei Aufgaben „mit eigenen Worten“ vergleichst du ehrlich mit der Musterlösung.</li></ul>
+    <button class="btn primary big" id="fight">Kampf beginnen</button></div></section>`;
+  $("#back").onclick = home; $("#fight").onclick = startBoss; window.scrollTo(0, 0);
+}
+function startBoss() {
+  const extra = shuffle(ROUTE.flatMap(id => STATIONS[id].tasks.filter(t => t.l >= 2 && t.t !== "lab" && t.t !== "plot")));
+  R = { kind: "boss", hp: 10, max: 10, hearts: 4, jokers: 3, res: [], q: shuffle(BOSS_TASKS).slice(0, 6).concat(extra), i: 0, right: 0, n: 0 };
+  // Probetest-Mischung: Bossaufgaben und Stationsaufgaben abwechseln
+  const b = R.q.slice(0, 6), e = R.q.slice(6); R.q = []; while (b.length || e.length) { if (e.length) R.q.push(e.shift()); if (b.length) R.q.push(b.shift()); }
+  S.boss.tries++; save(); nextBoss();
+}
+function bossHead() {
+  return `<div class="taskhead bosshead"><button class="btn ghost small" id="quit">← Aufgeben</button>
+    <div class="bossbar"><div class="bb-label">${shadowSVG(28)}<b>Schattenfürst</b></div>
+      <div class="hpbar" role="meter" aria-valuemin="0" aria-valuemax="${R.max}" aria-valuenow="${R.hp}" aria-label="Lebenspunkte Schattenfürst"><span style="width:${R.hp / R.max * 100}%"></span></div></div>
+    <div class="hearts" aria-label="${R.hearts} Herzen">${"<i class='h on'></i>".repeat(R.hearts)}${"<i class='h'></i>".repeat(4 - R.hearts)}<span class="jk">Joker: ${R.jokers}</span></div></div>`;
+}
+function nextBoss() {
+  if (R.hp <= 0 || R.hearts <= 0 || R.i >= R.q.length) return finishBoss();
+  const t = R.q[R.i++];
+  showTask(t, { head: bossHead(), tries: 1, boss: true, onDone: res => {
+    record(t, res); R.n++; R.res.push({ t, ok: res.ok });
+    if (res.ok) { R.hp--; R.right++; } else R.hearts--;
+    nextBoss();
+  } });
+}
+const parseBest = s => { const m = /(\d+) von (\d+)/.exec(s || ""); return m ? m[1] / m[2] : 0; };
+function finishBoss() {
+  const won = R.hp <= 0, txt = `${R.right} von ${R.n} richtig`;
+  if (won) { S.boss.wins++; if (!S.boss.best || R.right / R.n > parseBest(S.boss.best)) S.boss.best = txt; }
+  const rep = buildReport(won, R.res, 3 - R.jokers);
+  S.reports = (S.reports || []).concat([rep]).slice(-8);
+  S.log.push({ at: Date.now(), what: "Schattenfürst", correct: R.right, n: R.n, stars: won ? 1 : 0, boss: true, won }); save();
+  R = null;
+  app.innerHTML = `<section class="result card ${won ? "win" : ""}">
+    ${won ? `<div class="bossbig defeated">${shadowSVG(140)}</div><h2>Der Leuchtturm strahlt wieder!</h2>
+    <p class="lead">${txt}. Der Schattenfürst ist besiegt und Lumo ist zu Hause. Du bist bereit für den Test.</p>`
+    : `<h2>Der Schattenfürst ist entkommen</h2><p class="lead">${txt}. Schau ins Logbuch: Dort stehen die Aufgaben, die noch nicht saßen. Danach schaffst du ihn sicher.</p>`}
+    <div class="row center"><button class="btn primary" id="again">${won ? "Nochmal kämpfen" : "Revanche"}</button><button class="btn ghost" id="d">Logbuch</button><button class="btn ghost" id="map">Zur Karte</button></div></section>
+    ${reportHTML(rep)}`;
+  $("#again").onclick = bossIntro; $("#d").onclick = diary; $("#map").onclick = home; bindReport(); window.scrollTo(0, 0);
+}
+
+/* ============ AUFGABEN-ANSICHT ============ */
+const KIND = { mc: "Quiz", multi: "Mehrere sind richtig", order: "Reihenfolge", match: "Zuordnen", num: "Messen und Rechnen", free: "Mit eigenen Worten", mirror: "Spiegel-Puzzle", ray: "Zeichnen", image: "Spiegelbild konstruieren", lab: "Versuch", plot: "Diagramm zeichnen", gap: "Lückentext" };
+function showTask(t, opt) {
+  const kind = t.t === "mc" && t.fig && /falsch|Fehler|Stimmt/.test(t.q) ? "Fehlerdetektiv" : KIND[t.t];
+  app.innerHTML = `${opt.head}<section class="card task t-${t.t}">
+    <p class="kicker">${kind}</p><h2 class="q">${esc(t.q)}</h2>
+    <div class="tbody"></div><div class="hints" aria-live="polite"></div><div class="fb" hidden aria-live="polite"></div>
+    <div class="actions"><button class="btn ghost" id="hintBtn"></button><button class="btn primary" id="checkBtn" disabled>Prüfen</button></div></section>`;
+  const body = $(".tbody"), hintsEl = $(".hints"), fb = $(".fb"), hintBtn = $("#hintBtn"), checkBtn = $("#checkBtn");
+  const q = $("#quit"); if (q) q.onclick = () => { R = null; home(); };
+  let hints = 0, attempt = 1, busy = false;
+  const r = (RENDER[t.t] || RENDER_X[t.t])(t, body, { ready: b => { checkBtn.disabled = !b; } });
+  const hl = t.h || [];
+  function updHint() {
+    if (opt.boss) { hintBtn.textContent = `Joker (${R.jokers})`; hintBtn.disabled = R.jokers <= 0 || hints >= hl.length; }
+    else { hintBtn.textContent = hints >= hl.length ? "Keine Tipps mehr" : `Tipp ${hints + 1} von ${hl.length}`; hintBtn.disabled = hints >= hl.length; }
+  }
+  function giveHint(free) {
+    if (hints >= hl.length) return;
+    hintsEl.insertAdjacentHTML("beforeend", `<p class="hint"><b>Tipp ${hints + 1}:</b> ${esc(hl[hints])}</p>`);
+    hints++; if (opt.boss && !free) R.jokers--; updHint();
+  }
+  updHint();
+  hintBtn.onclick = () => giveHint(false);
+  const interactive = ["mirror", "ray", "image", "lab", "plot"].includes(t.t);
+  checkBtn.onclick = async () => {
+    if (busy) return; busy = true;
+    const res = await r.check();
+    busy = false;
+    if (res.ok) return done(true);
+    const maxTries = interactive && !opt.boss ? 3 : opt.tries;
+    if (attempt < maxTries && t.t !== "free") {
+      attempt++;
+      fb.hidden = false; fb.className = "fb retry";
+      fb.innerHTML = `<b>Noch nicht ganz.</b> ${res.msg ? esc(res.msg) + " " : ""}${maxTries - attempt + 1 > 1 ? `Du hast noch ${maxTries - attempt + 1} Versuche.` : "Du hast noch einen Versuch."}${hints < hl.length ? " Oben ist ein neuer Tipp dazugekommen." : ""}`;
+      if (hints < hl.length) giveHint(true);
+      r.retry && r.retry();
+      return;
+    }
+    if (res.msg && !res.ok && t.t !== "free") fb.dataset.msg = res.msg;
+    r.reveal && r.reveal(); done(false);
+  };
+  function done(ok) {
+    const pts = ok ? (attempt > 1 ? 1 : Math.max(1, 3 - (opt.boss ? 0 : hints))) : 0;
+    r.lock && r.lock();
+    fb.hidden = false; fb.className = "fb " + (ok ? "good" : "bad");
+    const praise = ["Richtig!", "Genau!", "Stark!", "Volltreffer!", "Super!"][Math.floor(Math.random() * 5)];
+    fb.innerHTML = `<b>${ok ? (attempt > 1 ? "Geschafft." : praise) : "Leider nicht richtig."}</b> ${!ok && fb.dataset.msg ? esc(fb.dataset.msg) + " " : ""}${esc(t.e || "")}${!ok ? `<span class="note">${interactive ? "Die richtige Lösung ist jetzt eingezeichnet. " : ""}Die Aufgabe kommt in dein Logbuch.</span>` : ""}`;
+    if (opt.boss) fb.insertAdjacentHTML("afterbegin", `<span class="hit ${ok ? "" : "ouch"}">${ok ? "Lichtblitz! Treffer!" : "Autsch, ein Herz weniger."}</span>`);
+    const a = $(".actions"); a.innerHTML = `<button class="btn primary big" id="nextBtn">Weiter</button>`;
+    const nb = $("#nextBtn"); nb.focus({ preventScroll: true });
+    nb.onclick = () => opt.onDone({ ok, pts, hints, attempt });
+    fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  window.scrollTo(0, 0);
+}
+
+/* ============ STANDARD-AUFGABEN ============ */
+const RENDER = {
+  mc(t, el, api) {
+    const opts = shuffle(t.o.map((txt, i) => ({ txt, ok: i === (t.a || 0) })));
+    let sel = null;
+    el.innerHTML = `<div class="${hasFig(t) ? "split" : ""}">${figBlock(t)}<div class="opts">${opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o.txt)}</button>`).join("")}</div></div>`;
+    const btns = $$(".opt", el);
+    btns.forEach(b => b.onclick = () => { if (b.disabled) return; sel = +b.dataset.i; btns.forEach(x => x.classList.toggle("sel", x === b)); api.ready(true); });
+    return {
+      check: () => ({ ok: opts[sel].ok }),
+      retry() { btns[sel].classList.remove("sel"); btns[sel].classList.add("wrong"); btns[sel].disabled = true; sel = null; api.ready(false); },
+      reveal() { btns.forEach((b, i) => { if (opts[i].ok) b.classList.add("right"); else if (i === sel) b.classList.add("wrong"); }); },
+      lock() { btns.forEach((b, i) => { b.disabled = true; if (i === sel && opts[i].ok) b.classList.add("right"); }); }
+    };
+  },
+  multi(t, el, api) {
+    const opts = shuffle(t.o.map((txt, i) => ({ txt, ok: t.a.includes(i) })));
+    const sel = new Set();
+    el.innerHTML = `<div class="${hasFig(t) ? "split" : ""}">${figBlock(t)}<div class="opts multi">${opts.map((o, i) => `<button class="opt" data-i="${i}" aria-pressed="false"><span class="box"></span>${esc(o.txt)}</button>`).join("")}</div></div>`;
+    const btns = $$(".opt", el);
+    btns.forEach(b => b.onclick = () => { const i = +b.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); b.classList.toggle("sel", sel.has(i)); b.setAttribute("aria-pressed", sel.has(i)); api.ready(sel.size > 0); });
+    const nRight = () => opts.filter((o, i) => o.ok === sel.has(i)).length;
+    return {
+      check() { const k = nRight(); return { ok: k === opts.length, msg: `${k} von ${opts.length} Antworten sind richtig eingestuft.` }; },
+      reveal() { btns.forEach((b, i) => { if (opts[i].ok) b.classList.add(sel.has(i) ? "right" : "missed"); else if (sel.has(i)) b.classList.add("wrong"); }); },
+      lock() { btns.forEach((b, i) => { b.disabled = true; if (opts[i].ok && sel.has(i)) b.classList.add("right"); }); }
+    };
+  },
+  order(t, el, api) {
+    const pool = shuffle(t.o.map((txt, i) => ({ txt, i }))); let ans = [];
+    el.innerHTML = `<p class="small">Tippe die Sätze in der richtigen Reihenfolge an. Tippe in deiner Liste auf einen Satz, um ihn zurückzulegen.</p>
+      <div class="ordergrid"><div><h4>Auswahl</h4><div class="pool"></div></div><div><h4>Deine Reihenfolge</h4><ol class="answer"></ol></div></div>`;
+    const poolEl = $(".pool", el), ansEl = $(".answer", el); let locked = false;
+    function draw() {
+      poolEl.innerHTML = pool.filter(p => !ans.includes(p)).map(p => `<button class="chip" data-i="${p.i}">${esc(p.txt)}</button>`).join("") || `<p class="small muted">Alles eingeordnet.</p>`;
+      ansEl.innerHTML = ans.map((p, k) => `<li><button class="chip placed" data-i="${p.i}" data-k="${k}">${esc(p.txt)}</button></li>`).join("") + Array.from({ length: t.o.length - ans.length }, () => `<li class="empty"></li>`).join("");
+      $$(".pool .chip", el).forEach(b => b.onclick = () => { if (locked) return; ans.push(pool.find(p => p.i === +b.dataset.i)); draw(); });
+      $$(".answer .chip", el).forEach(b => b.onclick = () => { if (locked) return; ans = ans.filter(p => p.i !== +b.dataset.i); draw(); });
+      api.ready(ans.length === t.o.length);
+    }
+    draw();
+    return {
+      check() { const k = ans.filter((p, i) => p.i === i).length; return { ok: k === t.o.length, msg: `${k} von ${t.o.length} Positionen stimmen.` }; },
+      retry() { $$(".answer .chip", el).forEach((b, k) => b.classList.toggle("wrong", +b.dataset.i !== k)); },
+      reveal() { $$(".answer .chip", el).forEach((b, k) => b.classList.add(+b.dataset.i === k ? "right" : "wrong")); el.insertAdjacentHTML("beforeend", `<div class="solution"><h4>Richtige Reihenfolge</h4><ol>${t.o.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>`); },
+      lock() { locked = true; if (ans.every((p, i) => p.i === i)) $$(".answer .chip", el).forEach(b => b.classList.add("right")); }
+    };
+  },
+  match(t, el, api) {
+    const left = t.p.map((p, i) => ({ txt: p[0], i })), right = shuffle(t.p.map((p, i) => ({ txt: p[1], i })));
+    const pair = {}; let selL = null, locked = false;
+    el.innerHTML = `<div class="${hasFig(t) ? "split" : ""}">${figBlock(t)}<div><p class="small">Tippe links an und dann rechts den passenden Begriff. Nochmal links tippen löst die Verbindung.</p><div class="matchgrid"><div class="mcol l"></div><div class="mcol r"></div></div></div></div>`;
+    const colors = ["#2a74c9", "#d1342b", "#2f8a4a", "#b36b00", "#7b4bc4", "#0d8a8f"];
+    function draw() {
+      $(".l", el).innerHTML = left.map(p => `<button class="chip m ${selL === p.i ? "sel" : ""} ${pair[p.i] != null ? "paired" : ""}" data-i="${p.i}" style="${pair[p.i] != null ? `--pc:${colors[p.i % 6]}` : ""}">${pair[p.i] != null ? `<span class="pn">${p.i + 1}</span>` : ""}${esc(p.txt)}</button>`).join("");
+      $(".r", el).innerHTML = right.map(p => { const L = Object.keys(pair).find(k => pair[k] === p.i); return `<button class="chip m ${L != null ? "paired" : ""}" data-i="${p.i}" style="${L != null ? `--pc:${colors[L % 6]}` : ""}">${L != null ? `<span class="pn">${+L + 1}</span>` : ""}${esc(p.txt)}</button>`; }).join("");
+      $$(".l .chip", el).forEach(b => b.onclick = () => { if (locked) return; const i = +b.dataset.i; if (pair[i] != null) { delete pair[i]; selL = null; } else selL = selL === i ? null : i; draw(); });
+      $$(".r .chip", el).forEach(b => b.onclick = () => { if (locked || selL == null) return; const i = +b.dataset.i; for (const k in pair) if (pair[k] === i) delete pair[k]; pair[selL] = i; const nx = left.find(p => pair[p.i] == null); selL = nx ? nx.i : null; draw(); });
+      api.ready(Object.keys(pair).length === left.length);
+    }
+    selL = 0; draw();
+    const nOk = () => left.filter(p => pair[p.i] === p.i).length;
+    return {
+      check() { const k = nOk(); return { ok: k === left.length, msg: `${k} von ${left.length} Paaren stimmen. Die falschen habe ich wieder gelöst.` }; },
+      retry() { for (const k in pair) if (pair[k] !== +k) delete pair[k]; const nx = left.find(p => pair[p.i] == null); selL = nx ? nx.i : null; draw(); },
+      reveal() { el.insertAdjacentHTML("beforeend", `<div class="solution"><h4>Richtige Paare</h4><ul>${t.p.map(p => `<li><b>${esc(p[0])}</b>: ${esc(p[1])}</li>`).join("")}</ul></div>`); },
+      lock() { locked = true; selL = null; draw(); $$(".l .chip", el).forEach(b => b.classList.add(pair[+b.dataset.i] === +b.dataset.i ? "right" : "wrong")); }
+    };
+  },
+  num(t, el, api) {
+    el.innerHTML = `<div class="${hasFig(t) ? "split" : ""}">${figBlock(t)}<div class="numwrap"><label for="numIn">Deine Antwort</label><div class="row"><input id="numIn" inputmode="decimal" autocomplete="off" placeholder="z. B. 42"><span class="unit">${esc(t.u || "")}</span></div>
+      <p class="small">Nur die Zahl eintippen.</p></div></div>`;
+    const inp = $("#numIn", el);
+    const val = () => { const v = parseFloat(inp.value.replace(",", ".").replace("°", "").replace(/\s/g, "")); return isNaN(v) ? null : v; };
+    inp.oninput = () => api.ready(val() !== null);
+    inp.onkeydown = e => { if (e.key === "Enter" && val() !== null) $("#checkBtn").click(); };
+    return {
+      check: () => ({ ok: Math.abs(val() - t.a) <= (t.tol || 0) + 1e-9 }),
+      retry() { inp.select(); },
+      reveal() { el.querySelector(".numwrap").insertAdjacentHTML("beforeend", `<p class="solution">Richtig ist: <b>${fmt(t.a)} ${esc(t.u || "")}</b></p>`); },
+      lock() { inp.disabled = true; }
+    };
+  },
+  free(t, el, api) {
+    el.innerHTML = `<div class="${hasFig(t) ? "split" : ""}">${figBlock(t)}<div class="freewrap"><label for="freeIn">Deine Antwort</label><textarea id="freeIn" rows="7" placeholder="Schreib in ganzen Sätzen, wie im Test."></textarea><p class="small"><span class="wc">0</span> Wörter</p></div></div>`;
+    const ta = $("#freeIn", el);
+    ta.oninput = () => { const w = ta.value.trim().split(/\s+/).filter(Boolean).length; $(".wc", el).textContent = w; api.ready(w >= 12); };
+    return {
+      check() {
+        return new Promise(res => {
+          ta.readOnly = true; $("#checkBtn").hidden = true; $("#hintBtn").hidden = true;
+          el.insertAdjacentHTML("beforeend", `<div class="selfcheck"><h4>Vergleiche mit der Musterlösung</h4><p class="model">${esc(t.m)}</p>
+            <p><b>Was steht auch in deiner Antwort?</b> Hake ehrlich ab:</p>${t.c.map((x, i) => `<label class="ck"><input type="checkbox" id="ck${i}"> ${esc(x)}</label>`).join("")}
+            <button class="btn primary" id="selfDone">Auswerten</button></div>`);
+          $(".selfcheck", el).scrollIntoView({ behavior: "smooth", block: "start" });
+          $("#selfDone", el).onclick = () => { const k = $$(".ck input:checked", el).length; $$(".ck input", el).forEach(x => x.disabled = true); $("#selfDone", el).remove();
+            res({ ok: k >= Math.ceil(t.c.length * 0.75), msg: "" }); };
+        });
+      },
+      lock() {}
+    };
+  }
+};
+
+/* ============ ELTERNANSICHT ============ */
+function parents() {
+  const mins = Math.round(S.time / 60);
+  const rows = ROUTE.map(id => { const s = S.stats[id] || { answered: 0, correct: 0, first: 0, hints: 0 }; const p = s.answered ? Math.round(s.correct / s.answered * 100) : null; return { id, s, p }; });
+  const bs = S.stats.boss;
+  const weak = rows.filter(r => r.p != null && r.p < 70).map(r => STATIONS[r.id].name);
+  const dg = {}; S.diary.forEach(id => { const t = ALL_TASKS[id]; if (t) (dg[t.st] = dg[t.st] || []).push(t); });
+  app.innerHTML = `<div class="crumbs"><button class="btn ghost" id="back">← Karte</button></div>
+  <h2 class="pagetitle">Für Eltern</h2>
+  <p class="lead">Der Spielstand wird nur auf diesem Gerät in diesem Browser gespeichert. Die Inhalte folgen dem Optik-Material aus dem Unterricht: Reflexion, 90°-Winkelspiegel, Spiegelbild, Lichtbrechung Luft → Glas und Glas → Luft.</p>
+  <div class="kpis"><div class="kpi"><b>${mins}</b><span>Minuten gespielt</span></div><div class="kpi"><b>${Object.keys(S.stamps).length}/6</b><span>Lichtkristalle</span></div>
+    <div class="kpi"><b>${totalStars()}/18</b><span>Sterne</span></div><div class="kpi"><b>${S.boss.wins}/${S.boss.tries}</b><span>Bossfight gewonnen/versucht</span></div></div>
+  <section class="card"><h3>So läuft es pro Thema</h3>
+    <p class="small">Anteil richtig gelöster Aufgaben. „Sofort“ heißt: beim ersten Versuch ohne Tipp.</p>
+    <div class="ptable">${rows.map(r => `<div class="prow"><span class="pz" style="--z:${STATIONS[r.id].color}">${esc(STATIONS[r.id].zone)}</span>
+      <span class="pbar"><i style="width:${r.p ?? 0}%;background:${r.p == null ? "transparent" : r.p >= 80 ? "var(--ok)" : r.p >= 60 ? "var(--gold)" : "var(--bad)"}"></i></span>
+      <span class="pv">${r.p == null ? "noch nicht gespielt" : `${r.p} % · ${r.s.correct}/${r.s.answered} · sofort ${r.s.first} · Tipps ${r.s.hints}`}</span></div>`).join("")}
+      ${bs ? `<div class="prow"><span class="pz" style="--z:var(--boss)">Bossfight</span><span class="pbar"><i style="width:${Math.round(bs.correct / bs.answered * 100)}%;background:var(--pri)"></i></span><span class="pv">${Math.round(bs.correct / bs.answered * 100)} % · ${bs.correct}/${bs.answered}</span></div>` : ""}</div>
+    ${weak.length ? `<p class="advice"><b>Hier lohnt sich Üben:</b> ${weak.map(esc).join(", ")}. Gut ist es, gemeinsam die Lernkarte anzusehen und dann die Halle noch einmal zu spielen.</p>` : ""}</section>
+  ${S.reports.length ? `<section class="card"><h3>Letzter Probetest</h3><p>${S.reports[S.reports.length - 1].right} von ${S.reports[S.reports.length - 1].n} richtig, Note etwa ${S.reports[S.reports.length - 1].grade.n}. <button class="linkbtn" id="toRep">Ganze Auswertung ansehen</button></p></section>` : ""}
+  <section class="card"><h3>Offene Aufgaben im Logbuch (${S.diary.length})</h3>
+    ${S.diary.length ? Object.entries(dg).map(([st, ts]) => `<h4>${esc(stName(st))}</h4><ul class="plist">${ts.map(t => `<li>${esc(t.q)}</li>`).join("")}</ul>`).join("") : `<p>Keine. Alles, was falsch war, wurde inzwischen richtig gelöst.</p>`}</section>
+  <section class="card"><h3>Letzte Runden</h3>${S.log.length ? `<ul class="plist">${S.log.slice(-12).reverse().map(l => `<li>${new Date(l.at).toLocaleString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}: <b>${esc(l.what)}</b>, ${l.correct} von ${l.n} richtig${l.boss ? (l.won ? " · gewonnen" : " · verloren") : l.stars ? " · " + "★".repeat(l.stars) : ""}</li>`).join("")}</ul>` : "<p>Noch keine Runde gespielt.</p>"}</section>
+  <section class="card"><h3>Einstellungen</h3>
+    <label class="ck"><input type="checkbox" id="unl" ${S.unlockAll ? "checked" : ""}> Alle Hallen und den Bossfight sofort freischalten (z. B. um gezielt Lichtbrechung zu üben)</label>
+    <div class="row"><button class="btn ghost danger" id="reset">Spielstand löschen</button></div>
+    <div class="confirm" hidden><p>Wirklich alles löschen? Kristalle, Sterne und Logbuch sind dann weg.</p><div class="row"><button class="btn danger" id="yes">Ja, löschen</button><button class="btn ghost" id="no">Abbrechen</button></div></div></section>`;
+  $("#back").onclick = home; if ($("#toRep")) $("#toRep").onclick = reportPage;
+  $("#unl").onchange = e => { S.unlockAll = e.target.checked; save(); toast(S.unlockAll ? "Alle Hallen sind freigeschaltet." : "Freischaltung wieder an den Reiseverlauf gebunden."); };
+  $("#reset").onclick = () => { $(".confirm").hidden = false; };
+  $("#no").onclick = () => { $(".confirm").hidden = true; };
+  $("#yes").onclick = () => { S = blank(); save(); home(); toast("Spielstand gelöscht."); };
+  window.scrollTo(0, 0);
+}
+
+home();
+</script>

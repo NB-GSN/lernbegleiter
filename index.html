@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Lernbegleiter</title>
-  <meta name="description" content="Dein Schultag auf einen Blick: Stundenplan, Ranzen, Hausaufgaben, Termine, XP und Rätsel.">
+  <meta name="description" content="Dein Schultag auf einen Blick: Stundenplan, Ranzen, Hausaufgaben, Termine, Lernspiele, XP und Rätsel.">
   <meta name="theme-color" content="#0c0a1d">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -27,21 +27,31 @@
       <span>Lernbegleiter</span>
     </div>
     <nav class="tabs" aria-label="Hauptnavigation">
-      <button data-go="today"><span aria-hidden="true">⚡</span><b>Heute</b></button>
-      <button data-go="homework"><span aria-hidden="true">📝</span><b>Aufgaben</b></button>
-      <button data-go="events"><span aria-hidden="true">📅</span><b>Termine</b></button>
-      <button data-go="plan"><span aria-hidden="true">🗓️</span><b>Plan</b></button>
-      <button data-go="me"><span aria-hidden="true">🤖</span><b>Ich</b></button>
+      <button data-go="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z" fill="currentColor"/></svg><b>Heute</b></button>
+      <button data-go="homework"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5l2 2 3.5-3.5M4 13.5l2 2 3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 7h7M13 14h7M4 20h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Aufgaben</b></button>
+      <button data-go="events"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="15" r="1.7" fill="currentColor"/></svg><b>Termine</b></button>
+      <button data-go="spiele"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4.5 4.5 0 0 1 4.4 5.4l-.7 3.4a2.4 2.4 0 0 1-4.2 1L14.6 16H9.4l-1.9 1.8a2.4 2.4 0 0 1-4.2-1l-.7-3.4A4.5 4.5 0 0 1 7 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 10.5v3.5M6.25 12.25h3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="11.2" r="1.2" fill="currentColor"/><circle cx="17.5" cy="13.4" r="1.2" fill="currentColor"/></svg><b>Spiele</b></button>
+      <button data-go="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 9.5h17M3.5 15h17M9.5 4v16" stroke="currentColor" stroke-width="1.6"/></svg><b>Plan</b></button>
+      <button data-go="me"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="13" r="1.7" fill="currentColor"/><circle cx="14.5" cy="13" r="1.7" fill="currentColor"/><path d="M12 7V3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Ich</b></button>
     </nav>
   </header>
 
   <main id="view" tabindex="-1"></main>
+
+  <div id="player" class="player" hidden>
+    <div class="player-bar">
+      <button class="btn small" data-action="lsp-close"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Spielesaal</button>
+      <b id="player-title"></b>
+    </div>
+    <iframe id="player-frame" title="Lernspiel" allow="autoplay; fullscreen"></iframe>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <dialog id="dialog"></dialog>
 
   <script src="quotes.js"></script>
   <script src="games.js"></script>
+  <script src="lernspiele.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

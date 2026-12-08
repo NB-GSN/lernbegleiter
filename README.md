@@ -40,3 +40,12 @@ Die Serie zählt Schultage mit Aktivität. Wochenenden und eingetragene Ferien u
 Reines HTML, CSS und JavaScript ohne Build-Schritt mit relativen Pfaden, veröffentlicht über GitHub Pages. Der Abrufdienst in `worker/` läuft bei Cloudflare oder auf einem eigenen Node.js-Server; ein späterer Umzug ist in [worker/README.md](worker/README.md#später-auf-einen-eigenen-server-umziehen) beschrieben. `sw.js` macht die App offline nutzbar; nach Änderungen dort `VERSION` erhöhen.
 
 Das Konzept steht im Projekt-Dokument „Lernbegleiter – Konzept“.
+
+## Spielesaal (Lernspiele)
+
+Die Lernspiele für Latein, Erdkunde, Physik und Musik liegen als Unterordner in `spiele/`. Sie werden nicht hier bearbeitet,
+sondern in ihren eigenen Repos. Jede Nacht holt die Aktion „Lernspiele holen“ (`.github/workflows/spiele-holen.yml`) die neueste
+Fassung; von Hand: Actions → Lernspiele holen → Run workflow, oder lokal `bash tools/spiele-holen.sh`.
+
+Weil Spiele und Lernbegleiter unter derselben Adresse laufen, liest der Lernbegleiter den Spielstand direkt (siehe `lernspiele.js`).
+Neue Spiele dort in `LERNSPIELE` und in `tools/spiele-holen.sh` eintragen.

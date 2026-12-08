@@ -1,0 +1,1424 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Intervall-Expedition</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Music&display=block">
+<style>
+/* Layout: Expedition auf den Klangberg. Bergkarte als Bühne, darunter Lager-Karten; Aufgaben als große Einzelkarten, tablet-first.
+   Farben: Notenpapier-Salbei mit Messing und Kammerton-Grün; jede Intervallgröße hat eine feste Farbe (Prima grau bis Oktave violett). */
+:root{
+  --bg:#E9EEE7; --panel:#FAFCF7; --panel2:#E0E7DD; --paper:#FFFEF9; --ink:#1C2330; --muted:#566070; --line:#C6CFC3;
+  --pri:#1C6A5C; --pri-ink:#FFFFFF; --gold:#B9852A; --good:#23824F; --bad:#BE3F35; --boss:#454C82; --boss2:#2B3060;
+  --sky1:#CFE1E8; --sky2:#F2E5CC; --m1:#A9BFAE; --m2:#86A291; --m3:#64806F; --snow:#FFFFFF;
+  --i1:#8E8478; --i2:#D44B42; --i3:#E07F2E; --i4:#C9A227; --i5:#4E9E48; --i6:#22999A; --i7:#3F70C4; --i8:#8657BF;
+  --display:"Fraunces",Georgia,"Times New Roman",serif; --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; --music:"Noto Music","Bravura","Apple Symbols","Segoe UI Symbol",serif;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161B; --panel:#1A2128; --panel2:#232C35; --paper:#F4F1E8; --ink:#ECE9E1; --muted:#A3ACB8; --line:#33404B;
+  --pri:#4DBDA6; --pri-ink:#0C1A16; --gold:#E6B653; --good:#5FCB8C; --bad:#F07A6D; --boss:#8E96DA; --boss2:#5A62A8;
+  --sky1:#1A2A3A; --sky2:#3B3140; --m1:#2E4249; --m2:#25363D; --m3:#1D2B31; --snow:#C5D2DC;
+  --i1:#B3A898; --i2:#F06F66; --i3:#F39C55; --i4:#E3C04E; --i5:#72C26B; --i6:#45C2C2; --i7:#6C98E8; --i8:#AC84E4;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161B; --panel:#1A2128; --panel2:#232C35; --paper:#F4F1E8; --ink:#ECE9E1; --muted:#A3ACB8; --line:#33404B;
+  --pri:#4DBDA6; --pri-ink:#0C1A16; --gold:#E6B653; --good:#5FCB8C; --bad:#F07A6D; --boss:#8E96DA; --boss2:#5A62A8;
+  --sky1:#1A2A3A; --sky2:#3B3140; --m1:#2E4249; --m2:#25363D; --m3:#1D2B31; --snow:#C5D2DC;
+  --i1:#B3A898; --i2:#F06F66; --i3:#F39C55; --i4:#E3C04E; --i5:#72C26B; --i6:#45C2C2; --i7:#6C98E8; --i8:#AC84E4;
+  color-scheme:dark}
+/* Notenpapier bleibt immer hell, damit Noten wie im Heft aussehen */
+:root{--sink:#1C2330;--sline:#3A4250;--sgrid:#E7E2D3}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+#app{max-width:1060px;margin:0 auto;padding-block:16px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.8rem);font-weight:800;letter-spacing:-.015em}
+h2{font-size:clamp(1.35rem,2.8vw,1.85rem);font-weight:800}
+h3{font-size:1.2rem;font-weight:800}
+p{margin:0}
+ul{margin:0;padding-left:1.2em}
+li+li{margin-top:4px}
+.small{font-size:.9rem;color:var(--muted)}
+.muted{color:var(--muted)}
+.lead{font-size:1.06rem;max-width:62ch}
+.kicker{font-family:var(--mono);font-size:.76rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;min-width:0}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.center{justify-content:center}
+.row.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.btn{font:inherit;font-weight:700;border-radius:999px;border:2px solid transparent;padding:10px 18px;cursor:pointer;min-height:48px;color:var(--ink);background:transparent;transition:transform .08s,background .15s,border-color .15s;touch-action:manipulation}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--pri);color:var(--pri-ink)}
+.btn.primary:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{border-color:var(--line);background:var(--panel)}
+.btn.ghost:disabled{opacity:.5;cursor:not-allowed}
+.btn.big{font-size:1.12rem;padding:12px 28px;min-height:56px}
+.btn.small{min-height:40px;padding:6px 14px;font-size:.92rem}
+.btn.gold{background:var(--gold);color:#1C1608}
+.btn.danger{color:var(--bad);border-color:var(--bad);background:var(--panel)}
+.linkbtn{font:inherit;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:8px}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select{font:inherit;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px}
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--bad);color:#fff;font-size:.75rem;margin-left:6px;padding:0 6px}
+.mono{font-family:var(--mono)}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+/* Kopf */
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.topnav{display:flex;gap:8px;flex-wrap:wrap}
+.namecard label{font-family:var(--display);font-weight:800;font-size:1.25rem;display:block;margin-bottom:10px}
+#nameIn{flex:1;min-width:0;max-width:320px}
+.crumbs{display:flex;gap:8px;flex-wrap:wrap}
+/* Bergkarte */
+.mapcard{padding:10px}
+.bergkarte{width:100%;height:auto;display:block;border-radius:10px;touch-action:manipulation}
+.m-staff{fill:none;stroke:var(--ink);stroke-width:1.2;opacity:.13}
+.m-clef{font-family:var(--music);font-size:84px;fill:var(--ink);opacity:.18}
+.m-route{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-dasharray:2 9;stroke-linecap:round;opacity:.55}
+.m-st{cursor:pointer}
+.m-st.locked{cursor:not-allowed}
+.m-st.locked .m-head{fill:var(--panel2);stroke:var(--line)}
+.m-st.locked .m-num{fill:var(--muted)}
+.m-head{stroke:#1C2330;stroke-width:3}
+.m-st.done .m-head{stroke:var(--gold);stroke-width:4}
+.m-num{font-family:var(--display);font-weight:800;font-size:20px;fill:#1C2330;pointer-events:none}
+.m-lab{font-family:var(--body);font-weight:700;font-size:16px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.m-bosslab{font-family:var(--display);font-size:18px}
+.m-stars{font-size:17px;fill:var(--gold);paint-order:stroke;stroke:#1C2330;stroke-width:2px;letter-spacing:1px}
+.m-pulse{fill:none;stroke:var(--gold);stroke-width:4;animation:pulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{from{transform:scale(.8);opacity:1}to{transform:scale(1.6);opacity:0}}
+.m-boss{cursor:pointer}
+.m-boss.locked{opacity:.55;cursor:not-allowed}
+.m-st:focus-visible,.m-boss:focus-visible{outline:none}
+.m-st:focus-visible .m-head{stroke:var(--gold);stroke-width:6}
+.maphint{padding:8px 6px 2px;color:var(--muted);font-size:.95rem}
+/* Lager-Karten */
+.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.stcard{font:inherit;color:var(--ink);text-align:left;display:flex;gap:12px;align-items:center;padding:14px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);cursor:pointer;min-height:90px;min-width:0}
+.stcard.locked{opacity:.55;cursor:not-allowed}
+.stnum{font-family:var(--display);font-weight:800;font-size:1.5rem;width:48px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--z);color:#1C2330;flex:none;transform:rotate(-14deg);border:2.5px solid #1C2330}
+.stnum.big{width:64px;height:48px;font-size:1.9rem}
+.stbody{display:flex;flex-direction:column;min-width:0;flex:1}
+.stzone{font-size:.78rem;color:var(--muted);font-family:var(--mono)}
+.stname{font-family:var(--display);font-weight:800;font-size:1.15rem;line-height:1.2;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+.stplace{font-size:.9rem;color:var(--muted)}
+.ststars{color:var(--gold);font-size:1rem;letter-spacing:2px;margin-top:2px}
+.ststars .off{color:var(--line)}
+.bosscard{grid-column:1/-1;background:linear-gradient(100deg,var(--panel) 40%,color-mix(in srgb,var(--boss) 22%,var(--panel)))}
+.bossicon{width:70px;display:grid;place-items:center;flex:none}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.tool{font:inherit;color:var(--ink);text-align:left;display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:var(--r);border:2px dashed var(--line);background:transparent;cursor:pointer;min-height:76px}
+.tool b{font-family:var(--display);font-size:1.1rem}
+.tool span{font-size:.9rem;color:var(--muted)}
+.tool:disabled{opacity:.55;cursor:not-allowed}
+.tool.gold{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--panel))}
+.foot{text-align:center}
+/* Wissenskarte */
+.intro{display:flex;flex-direction:column;gap:18px;border-top:8px solid var(--z)}
+.introhead{display:flex;gap:16px;align-items:center}
+.lesson{gap:14px}
+.lesson h3{margin-top:4px}
+.card.soft{background:var(--panel2);border-color:transparent;padding:16px;display:flex;flex-direction:column;gap:8px}
+.ntable{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,118px),1fr));gap:8px}
+.nt{display:flex;flex-direction:column;align-items:flex-start;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--c) 18%,var(--panel));border-left:6px solid var(--c)}
+.nt b{font-size:1.3rem}
+.nt span{font-family:var(--display);font-weight:800}
+.nt small{color:var(--muted);font-family:var(--mono)}
+.steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px}
+.arttable{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:baseline;background:var(--panel2);border-radius:12px;padding:12px 14px}
+.arttable .ah{font-family:var(--display);font-weight:800}
+.earlist{display:flex;flex-direction:column;gap:6px}
+.earrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px;border-radius:12px;border-left:6px solid var(--c);background:var(--panel2)}
+.earrow b{min-width:7.5em}
+.bubble-row{display:flex;gap:12px;align-items:center}
+.bubble{background:var(--panel2);border-radius:16px;padding:12px 16px;position:relative;max-width:52ch}
+.bubble::before{content:"";position:absolute;left:-10px;top:50%;margin-top:-8px;border:8px solid transparent;border-right:10px solid var(--panel2);border-left:0}
+.tonio{flex:none;overflow:visible}
+/* Notensystem und Klaviatur */
+.staff{width:100%;max-width:520px;height:auto;display:block;margin:0 auto;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+.st-line{stroke:var(--sline);stroke-width:1.2}
+.st-clef{font-family:var(--music);font-size:62px;fill:var(--sink)}
+.st-acc{font-family:var(--music);font-size:22px;fill:var(--sink)}
+.cnt{animation:pop .35s both}
+.cnt-t{font-family:var(--mono);font-weight:700;font-size:7.5px;fill:#fff;pointer-events:none}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.cnt{transform-box:fill-box;transform-origin:center}
+.st-ghost{animation:pop .2s both;transform-box:fill-box;transform-origin:center}
+#placeStaff{cursor:crosshair;touch-action:manipulation}
+.kbd{width:100%;max-width:620px;height:auto;display:block;margin:0 auto;touch-action:manipulation}
+.key{cursor:pointer}
+.wkey rect{fill:#FFFDF8;stroke:#2A303B;stroke-width:1.6}
+.bkey rect{fill:#1E232C;stroke:#0E1116;stroke-width:1}
+.klab{font-family:var(--mono);font-size:13px;fill:#5A6270;pointer-events:none}
+.wkey.mk-a rect,.bkey.mk-a rect{fill:var(--i7)}
+.wkey.mk-b rect,.bkey.mk-b rect{fill:var(--i3)}
+.wkey.mk-sel rect,.bkey.mk-sel rect{fill:var(--gold)}
+.wkey.mk-good rect,.bkey.mk-good rect{fill:var(--good)}
+.wkey.mk-bad rect,.bkey.mk-bad rect{fill:var(--bad)}
+.key[class*="mk-"] .klab{fill:#fff;font-weight:700}
+.key:active rect{filter:brightness(.9)}
+.kstep{animation:pop .3s both;transform-box:fill-box;transform-origin:center}
+.kstep circle{fill:var(--pri);stroke:#fff;stroke-width:2}
+.kstep text{font-family:var(--mono);font-weight:700;font-size:12px;fill:var(--pri-ink)}
+/* Aufgabe */
+.runhead{display:flex;gap:12px;align-items:center}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:22px;height:8px;border-radius:4px;background:var(--line)}
+.dots i.ok{background:var(--good)}
+.dots i.no{background:var(--bad)}
+.dots i.cur{background:var(--gold)}
+.task{display:flex;flex-direction:column;gap:16px}
+.task .q{font-size:clamp(1.25rem,2.6vw,1.6rem)}
+.tfq{font-size:1.2rem;font-weight:700;background:var(--panel2);padding:14px 16px;border-radius:12px}
+.vis{display:flex;flex-direction:column;gap:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.opts.many{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.opts.tf{grid-template-columns:1fr 1fr}
+.opts.names{grid-template-columns:repeat(4,minmax(0,1fr))}
+.opts.nums{grid-template-columns:repeat(6,minmax(0,1fr))}
+.opts.chips{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:560px){.opts.names,.opts.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.nums{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.opt{font:inherit;font-weight:700;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:58px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:8px;touch-action:manipulation;transition:border-color .15s,background .15s}
+.opts.nums .opt,.opts.tf .opt{justify-content:center;text-align:center;font-family:var(--mono);font-size:1.15rem}
+.opts.tf .opt{font-family:var(--body)}
+.opt:hover:not(:disabled){border-color:var(--pri)}
+.opt:disabled{cursor:default}
+.opt.chosen{border-color:var(--gold)}
+.opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,var(--panel))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--panel))}
+.opts.chips .opt:disabled:not(.right):not(.wrong){opacity:.35}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #1C2330}
+.gaptext{font-size:1.15rem;line-height:2.4}
+.gapsel{min-height:44px;padding:6px 10px;margin:0 4px;font-weight:700}
+.gapsel.right,.pair.right select{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,var(--panel2))}
+.gapsel.wrong,.pair.wrong select{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--panel2))}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{min-height:46px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-family:var(--mono);padding:4px}
+.slot.filled{border-style:solid;border-color:var(--pri);color:var(--ink);font-family:var(--display);font-weight:800}
+.pairs{display:flex;flex-direction:column;gap:10px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;font-weight:700}
+.sorts{display:flex;flex-direction:column;gap:8px}
+.sortrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:var(--panel2);border:2px solid transparent}
+.sortrow>span{font-weight:700}
+.sortrow.right{border-color:var(--good)}
+.sortrow.wrong{border-color:var(--bad)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.segb{font:inherit;font-weight:700;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.segb.on{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.segb:disabled{cursor:default}
+.placebox{display:flex;flex-direction:column;gap:10px;align-items:center}
+.nudge{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.nudge .btn{min-width:120px;font-size:1.05rem}
+.pname{font-weight:700;min-width:12ch;text-align:center}
+.kbdwrap{width:100%}
+.taskhead{flex-wrap:nowrap}
+.taskhead .btn{flex:none}
+.hintbox{background:color-mix(in srgb,var(--gold) 16%,var(--panel));border-radius:12px;padding:12px 16px;border-left:5px solid var(--gold)}
+.feedback{border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.feedback.ok{background:color-mix(in srgb,var(--good) 13%,var(--panel));border:2px solid var(--good)}
+.feedback.no{background:color-mix(in srgb,var(--bad) 10%,var(--panel));border:2px solid var(--bad)}
+.fbhead{display:flex;gap:12px;align-items:flex-start}
+.fbtitle{font-family:var(--display);font-size:1.4rem}
+.how{display:flex;flex-direction:column;gap:8px}
+.hitmsg{font-weight:700;color:var(--good)}
+.hitmsg.bad{color:var(--bad)}
+/* Ergebnis */
+.result,.victory{display:flex;flex-direction:column;gap:14px;align-items:flex-start;position:relative;overflow:hidden}
+.bigstars{font-size:3rem;color:var(--gold);letter-spacing:4px;line-height:1}
+.bigstars span{color:var(--line)}
+.bigscore{font-size:3.4rem;font-weight:700;line-height:1}
+.bigscore span{font-size:1.6rem;color:var(--muted)}
+/* Boss */
+.bossbar{display:flex;gap:14px;align-items:center;padding:12px 16px;background:linear-gradient(120deg,var(--panel) 30%,color-mix(in srgb,var(--boss) 20%,var(--panel)))}
+.bossfig{flex:none}
+.hpbar{height:16px;border-radius:8px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--bad),var(--boss));transition:width .5s}
+.hearts{color:var(--bad);font-size:1.4rem;letter-spacing:2px}
+.hearts .lost{color:var(--line)}
+.taunt{font-style:italic;color:var(--muted);min-height:1.5em}
+.bossfig.hit .boss{animation:shake .5s}
+.bossfig.laugh .boss{animation:bounce .6s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-8px) rotate(-4deg)}40%{transform:translateX(8px) rotate(4deg)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes bounce{0%,100%{transform:none}30%{transform:translateY(-10px) scale(1.05)}60%{transform:translateY(0)}}
+.boss .bolt{animation:flash 2.4s infinite}
+@keyframes flash{0%,80%,100%{opacity:0}84%,92%{opacity:1}}
+.boss.float{animation:float 3.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.boss.defeated{opacity:.5;filter:grayscale(.7);transform:rotate(8deg) scale(.9)}
+.boss.defeated .bolt{display:none}
+.boss-note{font-family:var(--music);font-size:34px;fill:var(--gold)}
+.bossintro,.victory{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:20px;align-items:center}
+@media (max-width:700px){.bossintro,.victory{grid-template-columns:1fr}}
+.bossstage{display:grid;place-items:center;padding:10px;border-radius:var(--r);background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--boss) 25%,transparent),transparent 70%)}
+.bossstage .boss{max-width:100%;height:auto}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-20px;left:var(--x);width:10px;height:16px;border-radius:3px;background:var(--c);animation:fall 3.2s var(--d) ease-in forwards}
+@keyframes fall{to{transform:translateY(700px) rotate(540deg);opacity:0}}
+/* Auswertung */
+.report{display:flex;flex-direction:column;gap:16px;margin-top:10px}
+.rephead{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.grade{display:flex;flex-direction:column;align-items:center;justify-content:center;width:96px;height:96px;border-radius:50%;border:4px solid var(--gold);flex:none}
+.gnum{font-family:var(--display);font-weight:800;font-size:2.6rem;line-height:1}
+.rephead .stack{flex:1;min-width:min(100%,260px)}
+.reprows{display:flex;flex-direction:column;gap:8px}
+.reprow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 4.5em;gap:10px;align-items:center}
+.pbar{height:12px;border-radius:6px;background:var(--panel2);overflow:hidden}
+.pbar i{display:block;height:100%}
+/* Hörlabor */
+.labctl{gap:8px}
+.labgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin-block:12px}
+.labbtn{font:inherit;color:var(--ink);text-align:left;display:flex;flex-direction:column;padding:10px 12px;border-radius:12px;border:2px solid var(--line);border-left:7px solid var(--c);background:var(--panel);cursor:pointer;min-height:64px}
+.labout{background:var(--panel2);border-radius:14px;padding:14px;margin-bottom:10px}
+/* Eltern */
+.tablewrap,.lz-tablewrap{overflow-x:auto}
+.ptable,.lz-table{border-collapse:collapse;width:100%;font-size:.95rem}
+.ptable th,.ptable td,.lz-table th,.lz-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ptable .num,.lz-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.ptable th,.lz-table th{font-size:.8rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+/* Lernzettel */
+.lernzettel{background:var(--paper);color:#1C2330;border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 0 0 1px var(--line),0 12px 30px -18px rgba(0,0,0,.4);
+  background-image:repeating-linear-gradient(0deg,transparent 0 27px,var(--sgrid) 27px 28px)}
+.lernzettel .kicker,.lernzettel .small{color:#5A6270}
+.lz-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:3px solid #1C2330;padding-bottom:10px}
+.lz-head h2{font-size:clamp(1.6rem,3.4vw,2.2rem)}
+.lz-for{font-family:var(--display);font-weight:800;font-size:1.2rem;text-align:right}
+.lz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.lz-box{background:rgba(255,255,255,.88);border:1.5px solid #CFC8B6;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.lz-box h3{font-size:1.05rem}
+.lz-box ol,.lz-box ul{margin:0;padding-left:1.3em}
+.lz-table{font-size:.92rem;color:#1C2330}
+.lz-table th{color:#5A6270}
+.lz-table th,.lz-table td{border-color:#DDD6C6;padding:6px 8px}
+.lz-n{display:inline-grid;place-items:center;width:26px;height:20px;border-radius:50%;color:#1C2330;font-weight:700;font-family:var(--mono);font-size:.85rem;border:1.5px solid #1C2330;transform:rotate(-12deg)}
+.lz-personal{border-color:var(--gold);border-width:2.5px}
+.lz-tips{background:rgba(232,240,233,.9)}
+.lernzettel .kbd{max-width:360px;margin:0}
+/* Meldung */
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:50;max-width:calc(100% - 32px);transition:opacity .4s}
+.toast.out{opacity:0}
+@media print{
+  body{background:#fff}
+  #app>*:not(.lernzettel){display:none!important}
+  #app{padding:0;max-width:none}
+  .lernzettel{box-shadow:none;background-image:none;padding:0;font-size:12px;gap:8px}
+  .lz-box{break-inside:avoid;padding:8px}
+  .lz-table th,.lz-table td{padding:3px 6px}
+}
+</style>
+
+</head>
+<body>
+<main id="app" lang="de"></main>
+<script>
+/* ============ MUSIKTHEORIE, KLANG UND ZEICHNUNGEN ============ */
+"use strict";
+const LETTERS = ["c", "d", "e", "f", "g", "a", "h"];
+const STEP_SEMI = [0, 2, 4, 5, 7, 9, 11];
+const NUMNAMES = ["Prima", "Sekunde", "Terz", "Quarte", "Quinte", "Sexte", "Septime", "Oktave"];
+const BASE_SEMI = [0, 2, 4, 5, 7, 9, 11, 12];
+const PERFECT = [1, 4, 5, 8];
+const QADJ = { "rein": "reine", "groß": "große", "klein": "kleine", "übermäßig": "übermäßige", "vermindert": "verminderte" };
+const mod = (a, n) => ((a % n) + n) % n;
+const rnd = n => Math.floor(Math.random() * n);
+const randInt = (a, b) => a + rnd(b - a + 1);
+const pick = arr => arr[rnd(arr.length)];
+const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// Note: d = Stufe ab c' (c'=0, d'=1 … c''=7), a = Vorzeichen (-1 b, 0, +1 Kreuz)
+function N(s, o = 0) {
+  if (s === "b") return { d: 6 + 7 * o, a: -1 };
+  const i = LETTERS.indexOf(s[0]);
+  const a = s.length > 1 ? (s.endsWith("is") ? 1 : -1) : 0;
+  return { d: i + 7 * o, a };
+}
+function pairOf(lo, hi) { const a = N(lo), b = N(hi); while (b.d <= a.d) b.d += 7; return [a, b]; }
+function midiOf(n) { return 60 + 12 * Math.floor(n.d / 7) + STEP_SEMI[mod(n.d, 7)] + (n.a || 0); }
+function noteName(n, oct) {
+  const L = LETTERS[mod(n.d, 7)];
+  let s = !n.a ? L : n.a > 0 ? L + "is" : L === "h" ? "b" : L === "e" ? "es" : L === "a" ? "as" : L + "es";
+  if (oct) { const o = Math.floor(n.d / 7); s += o <= -1 ? "" : o === 0 ? "′" : "″"; }
+  return s;
+}
+const SHARP_NAMES = ["c", "cis", "d", "dis", "e", "f", "fis", "g", "gis", "a", "ais", "h"];
+const KEY_NAMES = ["c", "cis/des", "d", "dis/es", "e", "f", "fis/ges", "g", "gis/as", "a", "ais/b", "h"];
+const midiName = m => SHARP_NAMES[mod(m, 12)];
+const isBlack = m => [1, 3, 6, 8, 10].includes(mod(m, 12));
+function qualityOf(num, semis) {
+  const diff = semis - BASE_SEMI[num - 1];
+  if (PERFECT.includes(num)) return diff === 0 ? "rein" : diff === 1 ? "übermäßig" : diff === -1 ? "vermindert" : "?";
+  return diff === 0 ? "groß" : diff === -1 ? "klein" : diff === 1 ? "übermäßig" : diff === -2 ? "vermindert" : "?";
+}
+function intervalOf(n1, n2) {
+  const [lo, hi] = n1.d <= n2.d ? [n1, n2] : [n2, n1];
+  const num = hi.d - lo.d + 1, semis = midiOf(hi) - midiOf(lo);
+  return { num, semis, q: qualityOf(num, semis) };
+}
+function fullName(num, q) {
+  if (num === 4 && q === "übermäßig") return "übermäßige Quarte (Tritonus)";
+  if (num === 5 && q === "vermindert") return "verminderte Quinte (Tritonus)";
+  return QADJ[q] + " " + NUMNAMES[num - 1];
+}
+// Die 13 Intervalle innerhalb einer Oktave, nach Halbtönen
+const BYSEMI = [
+  { s: 0, num: 1, q: "rein", label: "Prima", up: "„Jingle Bells“ (Jin-gle: zweimal derselbe Ton)" },
+  { s: 1, num: 2, q: "klein", label: "kleine Sekunde", up: "„Der weiße Hai“ (Filmmusik)", down: "„Für Elise“ (die ersten zwei Töne)" },
+  { s: 2, num: 2, q: "groß", label: "große Sekunde", up: "„Alle meine Entchen“ (al-le)" },
+  { s: 3, num: 3, q: "klein", label: "kleine Terz", up: "„Greensleeves“ oder „Smoke on the Water“", down: "„Kuckuck, Kuckuck“" },
+  { s: 4, num: 3, q: "groß", label: "große Terz", up: "„Oh When the Saints“", down: "„Swing Low, Sweet Chariot“" },
+  { s: 5, num: 4, q: "rein", label: "Quarte", up: "„O Tannenbaum“ (O Tan-)" },
+  { s: 6, num: 4, q: "übermäßig", label: "Tritonus", up: "„Maria“ aus der West Side Story oder „Die Simpsons“" },
+  { s: 7, num: 5, q: "rein", label: "Quinte", up: "„Morgen kommt der Weihnachtsmann“ (Mor-gen kommt) oder „Star Wars“" },
+  { s: 8, num: 6, q: "klein", label: "kleine Sexte", up: "klingt wie eine große Sexte, nur dunkler und weicher" },
+  { s: 9, num: 6, q: "groß", label: "große Sexte", up: "„My Bonnie Is Over the Ocean“ (My Bon-)" },
+  { s: 10, num: 7, q: "klein", label: "kleine Septime", up: "„Somewhere“ aus der West Side Story (There's a)" },
+  { s: 11, num: 7, q: "groß", label: "große Septime", up: "eine Oktave, nur einen Halbton zu klein: klingt sehr scharf" },
+  { s: 12, num: 8, q: "rein", label: "Oktave", up: "„Somewhere Over the Rainbow“ (Some-where)" }
+];
+const CONSONANT = [0, 3, 4, 5, 7, 8, 9, 12];
+const icol = num => `var(--i${Math.max(1, Math.min(8, num))})`;
+
+/* ---------- Klang (Web Audio, klavierähnlich) ---------- */
+let AC = null, MASTER = null;
+function ac() {
+  try {
+    if (!AC) {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+      AC = new C(); const comp = AC.createDynamicsCompressor(); MASTER = AC.createGain(); MASTER.gain.value = .9;
+      MASTER.connect(comp); comp.connect(AC.destination);
+    }
+    if (AC.state === "suspended") AC.resume();
+  } catch (e) { return null; }
+  return AC;
+}
+function tone(midi, t0, dur = 1.5, vol = .26) {
+  const c = ac(); if (!c) return;
+  const f = 440 * Math.pow(2, (midi - 69) / 12);
+  const g = c.createGain();
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .012);
+  g.gain.exponentialRampToValueAtTime(vol * .4, t0 + .3); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = Math.min(5000, f * 7);
+  g.connect(lp); lp.connect(MASTER);
+  [[1, 1], [2, .42], [3, .18], [4, .1], [5, .04]].forEach(([h, a]) => {
+    const o = c.createOscillator(); o.type = h === 1 ? "triangle" : "sine"; o.frequency.value = f * h;
+    const og = c.createGain(); og.gain.value = a * (h === 1 ? .8 : 1); o.connect(og); og.connect(g); o.start(t0); o.stop(t0 + dur + .05);
+  });
+}
+function soundOn() { return typeof S === "undefined" || S.sound !== false; }
+function playInterval(m1, m2, mode) {
+  const c = ac(); if (!c) return false;
+  const t = c.currentTime + .06;
+  if (mode === "harm") { tone(m1, t, 2); tone(m2, t, 2); }
+  else { tone(m1, t, 1.1); tone(m2, t + .8, 1.6); }
+  return true;
+}
+function playMidi(m, dur = 1.2) { const c = ac(); if (c) tone(m, c.currentTime + .03, dur); }
+function sfx(kind) {
+  if (!soundOn()) return; const c = ac(); if (!c) return; const t = c.currentTime + .03;
+  if (kind === "good") { tone(72, t, .5, .13); tone(76, t + .09, .5, .13); tone(79, t + .18, .8, .13); }
+  else if (kind === "bad") { tone(55, t, .6, .11); tone(56, t, .6, .11); }
+  else if (kind === "hit") { tone(60, t, .7, .16); tone(67, t, .7, .16); tone(72, t + .05, .9, .14); }
+  else if (kind === "boss") { tone(49, t, 1.2, .14); tone(50, t, 1.2, .14); tone(55, t + .02, 1.2, .1); }
+  else if (kind === "win") { [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => tone(m, t + i * .11, 1.2, .1)); }
+}
+
+/* ---------- Notensystem (SVG) ---------- */
+// Untere Linie = e' (d=2). Halber Linienabstand = 5 Einheiten.
+const STAFF_YB = 92;
+const yOf = d => STAFF_YB - (d - 2) * 5;
+function noteHead(x, y, color, fill) {
+  const c = color || "var(--sink)";
+  return `<g transform="translate(${x},${y})"><ellipse rx="7.6" ry="5.2" fill="${c}"/>${fill ? "" : `<ellipse rx="3.1" ry="4.5" transform="rotate(-38)" fill="var(--paper)"/>`}</g>`;
+}
+function ledgers(x, d) {
+  let s = "";
+  if (d <= 0) for (let l = 0; l >= d; l -= 2) s += `<line x1="${x - 12}" x2="${x + 12}" y1="${yOf(l)}" y2="${yOf(l)}" class="st-line"/>`;
+  if (d >= 12) for (let l = 12; l <= d; l += 2) s += `<line x1="${x - 12}" x2="${x + 12}" y1="${yOf(l)}" y2="${yOf(l)}" class="st-line"/>`;
+  return s;
+}
+function accidental(x, y, a) {
+  if (!a) return "";
+  return `<text x="${x - 15}" y="${y + (a > 0 ? 6.5 : 4)}" class="st-acc" text-anchor="middle">${a > 0 ? "♯" : "♭"}</text>`;
+}
+/* opts: notes [n1,n2], mode "mel"|"harm", count: Zählhilfe, colors: [c1,c2], ghost: {d}, W */
+function staffSVG(opts) {
+  const W = opts.W || 300, notes = opts.notes || [], mode = opts.mode || "mel";
+  let xs;
+  if (mode === "harm") { const x = W * .6; xs = [x, x]; if (notes.length === 2 && Math.abs(notes[0].d - notes[1].d) <= 1) xs = notes[0].d <= notes[1].d ? [x, x + 16] : [x + 16, x]; }
+  else xs = notes.length === 1 ? [W * .55] : [W * .44, W * .76];
+  let s = `<svg class="staff" viewBox="0 0 ${W} 130" role="img" aria-label="${esc(opts.label || "Notensystem mit Violinschlüssel")}"${opts.id ? ` id="${opts.id}"` : ""}>`;
+  s += `<rect x="0" y="0" width="${W}" height="130" rx="10" fill="var(--paper)"/>`;
+  for (let k = 0; k < 5; k++) s += `<line x1="8" x2="${W - 8}" y1="${STAFF_YB - k * 10}" y2="${STAFF_YB - k * 10}" class="st-line"/>`;
+  s += `<text x="30" y="${STAFF_YB + 11}" class="st-clef" text-anchor="middle">𝄞</text>`;
+  if (opts.count && notes.length === 2) {
+    const [lo, hi] = notes[0].d <= notes[1].d ? [notes[0], notes[1]] : [notes[1], notes[0]];
+    const n = hi.d - lo.d + 1;
+    const x0 = mode === "harm" ? W * .6 + 34 : Math.min(xs[0], xs[1]) + 18, x1 = mode === "harm" ? W * .6 + 34 : Math.max(xs[0], xs[1]) - 18;
+    const up = notes[0].d <= notes[1].d;
+    for (let i = 0; i < n; i++) {
+      const d = lo.d + i, k = up ? i : n - 1 - i;
+      const frac = n === 1 ? .5 : (up ? i : (n - 1 - i)) / (n - 1);
+      const x = mode === "harm" ? x0 + (i % 2) * 13 : x0 + (x1 - x0) * frac;
+      s += `<g class="cnt" style="animation-delay:${k * .18}s"><circle cx="${x}" cy="${yOf(d)}" r="5.6" fill="${icol(i + 1)}"/><text x="${x}" y="${yOf(d) + 3.4}" text-anchor="middle" class="cnt-t">${i + 1}</text></g>`;
+    }
+  }
+  notes.forEach((n, i) => {
+    const x = xs[i], y = yOf(n.d), col = opts.colors && opts.colors[i];
+    s += ledgers(x, n.d) + accidental(x, y, n.a) + noteHead(x, y, col);
+  });
+  if (opts.ghost) { const x = opts.ghost.x || W * .76; s += `<g class="st-ghost">${ledgers(x, opts.ghost.d)}${noteHead(x, yOf(opts.ghost.d), opts.ghost.color || "var(--pri)")}</g>`; }
+  if (opts.tap) { // Tippflächen für jede Stufe
+    for (let d = -2; d <= 13; d++) s += `<rect class="tapz" data-d="${d}" x="${W * .55}" y="${yOf(d) - 2.5}" width="${W * .43}" height="5" fill="transparent"/>`;
+    s += `<rect class="tapz-hi" data-d="99" x="${W * .55}" y="0" width="${W * .43}" height="${yOf(13) - 2.5}" fill="transparent"/><rect class="tapz-lo" data-d="-99" x="${W * .55}" y="${yOf(-2) + 2.5}" width="${W * .43}" height="20" fill="transparent"/>`;
+  }
+  return s + "</svg>";
+}
+
+/* ---------- Klaviatur (SVG) ---------- */
+// opts: from (midi, Standard 60), white (Anzahl weiße Tasten), marks {midi: "a"|"b"|"good"|"bad"|"hint"}, steps [midi…] (Zählhilfe), labels, tap
+function keyboardSVG(opts = {}) {
+  const from = opts.from || 60, nW = opts.white || 14, KW = 40, KH = 150, BW = 25, BH = 94;
+  const whites = [], blacks = [];
+  let m = from;
+  while (whites.length < nW) { if (!isBlack(m)) whites.push(m); m++; }
+  const last = whites[whites.length - 1];
+  for (let k = from; k <= last; k++) if (isBlack(k)) blacks.push(k);
+  const xW = mm => whites.indexOf(mm) * KW;
+  const W = nW * KW, marks = opts.marks || {}, steps = opts.steps || [];
+  let s = `<svg class="kbd" viewBox="-2 -2 ${W + 4} ${KH + 4}" role="img" aria-label="Klaviatur">`;
+  whites.forEach(w => {
+    const x = xW(w), mk = marks[w];
+    s += `<g class="key wkey${mk ? " mk-" + mk : ""}" data-m="${w}"><rect x="${x}" y="0" width="${KW}" height="${KH}" rx="5"/>`;
+    if (opts.labels !== false) s += `<text x="${x + KW / 2}" y="${KH - 12}" text-anchor="middle" class="klab">${midiName(w)}</text>`;
+    s += `</g>`;
+  });
+  blacks.forEach(b => {
+    const x = xW(b - 1) + KW - BW / 2, mk = marks[b];
+    s += `<g class="key bkey${mk ? " mk-" + mk : ""}" data-m="${b}"><rect x="${x}" y="0" width="${BW}" height="${BH}" rx="4"/></g>`;
+  });
+  steps.forEach((st, i) => {
+    const x = isBlack(st) ? xW(st - 1) + KW : xW(st) + KW / 2, y = isBlack(st) ? BH - 16 : KH - 40;
+    s += `<g class="kstep" style="animation-delay:${i * .15}s"><circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${i}</text></g>`;
+  });
+  return s + "</svg>";
+}
+
+/* ---------- Figuren ---------- */
+function tonioSVG(size = 90, mood = "happy") {
+  const mouth = mood === "sad" ? `<path d="M37 74 q8 -6 16 0" stroke="#1C2330" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    : `<path d="M36 70 q9 9 18 0" stroke="#1C2330" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  return `<svg class="tonio" width="${size}" height="${size * 1.2}" viewBox="0 0 100 120" aria-hidden="true">
+  <path d="M66 70 V8 q2 0 4 2 q16 14 22 32 q-10 -14 -24 -16" fill="var(--i5)" stroke="#1C2330" stroke-width="3" stroke-linejoin="round"/>
+  <line x1="66" y1="70" x2="66" y2="8" stroke="#1C2330" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="45" cy="72" rx="27" ry="21" transform="rotate(-18 45 72)" fill="var(--gold)" stroke="#1C2330" stroke-width="3"/>
+  <circle cx="36" cy="66" r="5" fill="#fff"/><circle cx="54" cy="61" r="5" fill="#fff"/>
+  <circle cx="37" cy="67" r="2.4" fill="#1C2330"/><circle cx="55" cy="62" r="2.4" fill="#1C2330"/>
+  ${mouth}
+  <ellipse cx="26" cy="76" rx="5" ry="3" fill="#E98E7E" opacity=".7"/>
+  <path d="M18 104 q-6 8 4 10 M70 100 q8 8 -2 12" stroke="#1C2330" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>`;
+}
+function bossSVG(size = 200, cls = "") {
+  return `<svg class="boss ${cls}" width="${size}" height="${size * .82}" viewBox="0 0 220 180" aria-hidden="true">
+  <g class="boss-body">
+    <path d="M40 120 q-34 -4 -26 -38 q6 -26 36 -22 q6 -36 48 -36 q30 0 44 26 q34 -12 50 16 q16 28 -8 46 q4 30 -30 30 h-96 q-26 0 -18 -22z" fill="var(--boss)" stroke="var(--boss2)" stroke-width="4"/>
+    <path d="M58 88 l22 8 M150 84 l-22 10" stroke="#1C2330" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(84,104) rotate(-20)"><ellipse rx="14" ry="10" fill="#fff"/><ellipse rx="7" ry="5" fill="var(--bad)"/></g>
+    <g transform="translate(130,100) rotate(-20)"><ellipse rx="14" ry="10" fill="#fff"/><ellipse rx="7" ry="5" fill="var(--bad)"/></g>
+    <path d="M80 136 l10 -8 l10 8 l10 -8 l10 8 l10 -8 l10 8" stroke="#1C2330" stroke-width="4" fill="none" stroke-linejoin="round"/>
+    <text x="34" y="56" class="boss-note">♭</text><text x="172" y="60" class="boss-note">♯</text>
+  </g>
+  <path class="bolt" d="M108 150 l-14 22 h12 l-8 20 l22 -28 h-12 l8 -14z" fill="var(--gold)"/>
+</svg>`;
+}
+
+/* ---------- Bergkarte ---------- */
+const MAP_POS = [[110, 492], [268, 462], [424, 430], [312, 362], [480, 322], [640, 284], [520, 214], [668, 168]];
+const SUMMIT = [812, 82];
+function mapSVG(state) {
+  const pts = MAP_POS.concat([SUMMIT]);
+  const route = "M" + pts.map(p => p.join(",")).join(" L");
+  let s = `<svg class="bergkarte" viewBox="0 0 1000 560" role="img" aria-label="Karte des Klangbergs mit acht Lagern und dem Gipfel">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient></defs>
+  <rect width="1000" height="560" fill="url(#sky)"/>`;
+  for (let k = 0; k < 5; k++) s += `<path d="M0 ${60 + k * 14} C 250 ${40 + k * 14}, 520 ${86 + k * 14}, 1000 ${52 + k * 14}" class="m-staff"/>`;
+  s += `<text x="22" y="112" class="m-clef">𝄞</text>
+  <path d="M0 560 L0 380 L120 300 L210 340 L330 250 L420 300 L520 210 L600 240 L700 150 L812 62 L900 160 L1000 120 L1000 560Z" fill="var(--m1)"/>
+  <path d="M812 62 L760 112 L782 108 L798 126 L816 104 L840 120 L852 104 Z" fill="var(--snow)"/>
+  <path d="M0 560 L0 470 L150 420 L300 450 L430 390 L560 410 L700 330 L860 380 L1000 330 L1000 560Z" fill="var(--m2)"/>
+  <path d="M0 560 L0 520 L200 500 L420 520 L640 480 L800 510 L1000 470 L1000 560Z" fill="var(--m3)"/>
+  <path d="${route}" class="m-route"/>`;
+  MAP_POS.forEach((p, i) => {
+    const st = STATIONS[i], open = stationOpen(i), done = !!S.stars[st.id];
+    s += `<g class="m-st${open ? "" : " locked"}${done ? " done" : ""}" data-go="${st.id}" tabindex="0" role="button" aria-label="Lager ${i + 1}: ${esc(st.name)}">
+      ${open && !done && i === nextOpenIndex() ? `<circle cx="${p[0]}" cy="${p[1]}" r="26" class="m-pulse"/>` : ""}
+      <g transform="translate(${p[0]},${p[1]}) rotate(-18)"><ellipse rx="27" ry="19" fill="${icol(i + 1)}" class="m-head"/></g>
+      <text x="${p[0]}" y="${p[1] + 7}" text-anchor="middle" class="m-num">${i + 1}</text>
+      ${done ? `<text x="${p[0]}" y="${p[1] - 28}" text-anchor="middle" class="m-stars">${"★".repeat(S.stars[st.id])}</text>` : ""}
+      <text x="${p[0]}" y="${p[1] + 42}" text-anchor="middle" class="m-lab">${esc(NUMNAMES[i])}</text>
+    </g>`;
+  });
+  const bossOpen = allDone() || S.unlockAll;
+  s += `<g class="m-boss${bossOpen ? "" : " locked"}" data-go="boss" tabindex="0" role="button" aria-label="Gipfel: Bossfight">
+    <g transform="translate(${SUMMIT[0] - 70},${SUMMIT[1] - 82}) scale(.62)">${bossSVG(220, "mini")}</g>
+    <text x="${SUMMIT[0] + 6}" y="${SUMMIT[1] + 64}" text-anchor="middle" class="m-lab m-bosslab">Gipfel: Der Misston</text>
+  </g>`;
+  const ti = Math.min(nextOpenIndex(), 7), tp = allDone() ? [SUMMIT[0] - 60, SUMMIT[1] + 40] : MAP_POS[ti];
+  s += `<g transform="translate(${tp[0] - 92},${tp[1] - 86}) scale(.62)" class="m-tonio">${tonioSVG(100)}</g>`;
+  return s + "</svg>";
+}
+
+/* ============ STATIONEN, WISSEN UND AUFGABEN ============ */
+const STATIONS = [
+  { id: "begriff", name: "Tal der Töne", topic: "Was ist ein Intervall?", short: "Begriff, melodisch und harmonisch" },
+  { id: "namen", name: "Namensbrücke", topic: "Prima bis Oktave", short: "Die acht Namen und ihre Zahlen" },
+  { id: "noten", name: "Notenpfad", topic: "Intervalle in Noten bestimmen", short: "Linien und Zwischenräume zählen" },
+  { id: "schreiben", name: "Schreibwerkstatt", topic: "Intervalle notieren", short: "Die zweite Note selbst setzen" },
+  { id: "tasten", name: "Tastenhöhle", topic: "Halbtöne und Ganztöne", short: "Die Klaviatur als Messlatte" },
+  { id: "arten", name: "Groß-oder-klein-Grat", topic: "rein, groß und klein", short: "Halbtöne entscheiden die Art" },
+  { id: "hoeren", name: "Echoschlucht", topic: "Intervalle hören", short: "Mit Merkliedern erkennen" },
+  { id: "wirkung", name: "Klangwolken", topic: "Konsonanz und Dissonanz", short: "Wie Intervalle wirken" }
+];
+const SKILL = { wissen: "Fakten und Fachbegriffe", noten: "Noten lesen und schreiben", halbton: "Halbtöne und Arten bestimmen", hoeren: "Intervalle hören" };
+
+/* ---------- Wissenskarten vor jeder Station ---------- */
+function playBtn(m1, m2, mode, label) { return `<button class="btn ghost small play" data-play="${m1},${m2},${mode}">▶ ${esc(label)}</button>`; }
+const LESSONS = {
+  begriff: () => `
+    <p class="lead">Ein <b>Intervall</b> ist der <b>Abstand zwischen zwei Tönen</b>. Wie weit die Töne auseinanderliegen, sagt der Name des Intervalls.</p>
+    <div class="grid2">
+      <div class="stack"><h3>Melodisch</h3><p>Die Töne erklingen <b>nacheinander</b>, wie in einer Melodie. Im Notenbild stehen sie nebeneinander.</p>
+        ${staffSVG({ notes: [N("c"), N("e")], mode: "mel", W: 260 })}${playBtn(60, 64, "mel", "Anhören")}</div>
+      <div class="stack"><h3>Harmonisch</h3><p>Die Töne erklingen <b>gleichzeitig</b> als Zusammenklang. Im Notenbild stehen sie übereinander.</p>
+        ${staffSVG({ notes: [N("c"), N("e")], mode: "harm", W: 260 })}${playBtn(60, 64, "harm", "Anhören")}</div>
+    </div>
+    <ul><li>Die Namen kommen aus dem <b>Lateinischen</b>: prima = die erste, secunda = die zweite, tertia = die dritte …</li>
+      <li>Gezählt wird <b>mit</b> dem Anfangston: c–d–e sind drei Stufen, also eine Terz.</li>
+      <li>Ein Intervall kann <b>aufwärts</b> oder <b>abwärts</b> gehen. Der Name bleibt gleich.</li>
+      <li>Die sieben Stammtöne heißen bei uns c, d, e, f, g, a, <b>h</b> (nicht b!).</li></ul>`,
+  namen: () => `
+    <p class="lead">Es gibt acht Grundintervalle. Ihre Namen sind lateinische Ordnungszahlen. Jede Größe hat in diesem Spiel ihre eigene Farbe.</p>
+    <div class="ntable">${NUMNAMES.map((n, i) => `<div class="nt" style="--c:${icol(i + 1)}"><b class="mono">${i + 1}</b><span>${n}</span><small>${["c–c", "c–d", "c–e", "c–f", "c–g", "c–a", "c–h", "c–c′"][i]}</small></div>`).join("")}</div>
+    <h3>Eselsbrücken</h3>
+    <ul><li><b>Terz</b> = 3 wie das Terzett (drei Sänger)</li><li><b>Quarte</b> = 4 wie das Quartett</li><li><b>Quinte</b> = 5 wie das Quintett</li>
+      <li><b>Sexte</b> = 6 wie das Sextett. Achtung: <b>Septime</b> = 7, wie der September, der bei den alten Römern der 7. Monat war</li><li><b>Oktave</b> = 8 wie der Oktopus mit acht Armen</li></ul>`,
+  noten: () => `
+    <p class="lead">So bestimmst du ein Intervall im Notenbild: Starte bei der ersten Note mit <b>1</b> und zähle jede <b>Linie</b> und jeden <b>Zwischenraum</b> bis zur zweiten Note.</p>
+    <div class="grid2"><div class="stack">${staffSVG({ notes: [N("e"), N("c", 1)], mode: "mel", count: true, W: 280 })}<p class="small">e bis c″: 1-2-3-4-5-6 = <b>Sexte</b></p></div>
+    <div class="stack"><h3>Der Linien-Trick</h3><ul><li>Beide Noten auf <b>Linien</b> oder beide in <b>Zwischenräumen</b>: Terz, Quinte oder Septime (ungerade Zahl).</li>
+      <li>Eine Note auf einer Linie, eine im Zwischenraum: Sekunde, Quarte, Sexte oder Oktave (gerade Zahl).</li>
+      <li>Abwärts zählst du genauso, nur nach unten.</li></ul></div></div>`,
+  schreiben: () => `
+    <p class="lead">Jetzt schreibst du selbst. Die erste Note steht schon da. Du setzt die zweite.</p>
+    <ol class="steps"><li>Die gegebene Note ist die <b>1</b>.</li><li>Zähle Linie, Zwischenraum, Linie … weiter, bis du bei der Zahl des Intervalls bist.</li><li>Tippe dort ins Notensystem. Mit ▲ und ▼ kannst du die Note genau verschieben.</li></ol>
+    ${staffSVG({ notes: [N("g"), N("d", 1)], mode: "mel", count: true, W: 280 })}<p class="small">Quinte aufwärts von g: g(1) a(2) h(3) c(4) <b>d(5)</b></p>`,
+  tasten: () => `
+    <p class="lead">Auf der Klaviatur kannst du Abstände genau messen. Der kleinste Schritt von einer Taste zur direkt nächsten (auch zu einer schwarzen) ist ein <b>Halbtonschritt</b>.</p>
+    ${keyboardSVG({ white: 8, marks: { 64: "a", 65: "b", 71: "a", 72: "b" } })}
+    <ul><li>Zwischen <b>e–f</b> und <b>h–c</b> liegt keine schwarze Taste: Das sind <b>Halbtonschritte</b>.</li>
+      <li>Alle anderen Nachbarn unter den weißen Tasten sind <b>Ganztonschritte</b> (2 Halbtöne), zum Beispiel c–d.</li>
+      <li>Eine Oktave hat <b>12 Halbtöne</b>.</li></ul><p class="small">Tipp: Tippe auf die Tasten, dann hörst du sie.</p>`,
+  arten: () => `
+    <p class="lead">Der Name sagt, wie viele Stufen. Die <b>Art</b> sagt, wie viele <b>Halbtöne</b> genau. So gehst du vor:</p>
+    <ol class="steps"><li>Stufen zählen: Das gibt den Namen, z. B. Terz.</li><li>Halbtöne zählen: Das gibt die Art, z. B. groß.</li></ol>
+    <div class="arttable">
+      <div class="ah">rein</div><div>Prima 0 · Quarte 5 · Quinte 7 · Oktave 12</div>
+      <div class="ah">groß / klein</div><div>Sekunde 2 / 1 · Terz 4 / 3 · Sexte 9 / 8 · Septime 11 / 10</div>
+    </div>
+    <div class="grid2"><div class="stack">${keyboardSVG({ white: 7, marks: { 60: "a", 64: "b" }, steps: [60, 61, 62, 63, 64] })}<p class="small">c–e: 4 Halbtöne = <b>große Terz</b> ${playBtn(60, 64, "harm", "hell")}</p></div>
+    <div class="stack">${keyboardSVG({ white: 7, marks: { 64: "a", 67: "b" }, steps: [64, 65, 66, 67] })}<p class="small">e–g: 3 Halbtöne = <b>kleine Terz</b> ${playBtn(64, 67, "harm", "dunkler")}</p></div></div>
+    <p class="small">Merke: „Groß“ ist immer einen Halbton größer als „klein“. Prima, Quarte, Quinte und Oktave gibt es nie groß oder klein, sie sind „rein“.</p>`,
+  hoeren: () => `
+    <p class="lead">Im Unterricht habt ihr viele Intervalle gehört. Der beste Trick sind <b>Merklieder</b>: Der Anfang eines bekannten Liedes hat genau dieses Intervall. Hör dir alle an, bevor es losgeht.</p>
+    <div class="earlist">${[0, 2, 4, 5, 7, 9, 12].map(s => { const b = BYSEMI[s]; return `<div class="earrow" style="--c:${icol(b.num)}"><button class="btn ghost small play" data-play="60,${60 + s},mel">▶</button><button class="btn ghost small play" data-play="60,${60 + s},harm" title="gleichzeitig">▶▶</button><b>${b.label}</b><span class="small">${b.up}</span></div>`; }).join("")}</div>
+    <p class="small">▶ nacheinander, ▶▶ gleichzeitig. Kein Ton? Prüfe die Lautstärke und am iPad den Stummschalter. Alle 13 Intervalle findest du im Hörlabor.</p>`,
+  wirkung: () => `
+    <p class="lead">Intervalle klingen verschieden. Manche <b>verschmelzen</b> und klingen ruhig, andere <b>reiben</b> sich und erzeugen Spannung.</p>
+    <div class="grid2"><div class="card soft"><h3>Konsonanz</h3><p>wohlklingend, ruhig, entspannt, „verschmelzend“</p><p class="small">Prima, Oktave, Quinte (sehr rein); Terzen und Sexten (voll und warm). Die Quarte steht dazwischen.</p>
+      <div class="row">${playBtn(60, 67, "harm", "Quinte")}${playBtn(60, 64, "harm", "Terz")}${playBtn(60, 72, "harm", "Oktave")}</div></div>
+    <div class="card soft"><h3>Dissonanz</h3><p>reibend, spannungsvoll, unruhig, „will sich auflösen“</p><p class="small">Sekunden, Septimen und der Tritonus.</p>
+      <div class="row">${playBtn(60, 61, "harm", "kl. Sekunde")}${playBtn(60, 70, "harm", "kl. Septime")}${playBtn(60, 66, "harm", "Tritonus")}</div></div></div>
+    <p class="small">Komponisten nutzen beides: Konsonanzen für Ruhe und Freundlichkeit (zum Beispiel in Werbejingles), Dissonanzen für Spannung und Gefahr (zum Beispiel in Filmmusik).</p>`
+};
+
+/* ---------- Faktenaufgaben ---------- */
+// t: mc | tf | gap | order | pairs | sort. a = richtige Antwort. h = Tipp. x = Erklärung.
+const FACTS = {
+  begriff: [
+    { t: "mc", q: "Was ist ein Intervall?", o: ["der Abstand zwischen zwei Tönen", "ein besonders lauter Ton", "eine Pause zwischen zwei Liedern", "das Tempo eines Musikstücks"], a: 0, h: "Es geht immer um zwei Töne.", x: "Ein Intervall ist der Abstand zwischen zwei Tönen." },
+    { t: "mc", q: "Zwei Töne erklingen nacheinander. Wie nennt man das Intervall?", o: ["melodisch", "harmonisch", "rhythmisch", "dynamisch"], a: 0, h: "Denk an eine Melodie: Die Töne kommen nacheinander.", x: "Nacheinander = melodisches Intervall." },
+    { t: "mc", q: "Zwei Töne erklingen gleichzeitig. Wie nennt man das Intervall?", o: ["harmonisch", "melodisch", "chromatisch", "staccato"], a: 0, h: "Gleichzeitig ergibt einen Zusammenklang, eine Harmonie.", x: "Gleichzeitig = harmonisches Intervall (Zusammenklang)." },
+    { t: "mc", q: "Aus welcher Sprache stammen die Namen der Intervalle?", o: ["Latein", "Griechisch", "Italienisch", "Englisch"], a: 0, h: "prima, secunda, tertia … so zählten die alten Römer.", x: "Die Namen sind lateinische Ordnungszahlen: prima = die erste, secunda = die zweite …" },
+    { t: "tf", q: "Beim Bestimmen eines Intervalls zählt man den Anfangston mit.", a: true, h: "c–d–e: Wie viele Töne sind das?", x: "Richtig: c(1) d(2) e(3) ist eine Terz. Der Anfangston ist immer die 1." },
+    { t: "tf", q: "Ein Intervall abwärts hat einen anderen Namen als dasselbe Intervall aufwärts.", a: false, h: "Der Abstand bleibt gleich, nur die Richtung ändert sich.", x: "Falsch: Der Name bleibt gleich. Man sagt nur dazu: „Terz abwärts“." },
+    { t: "mc", q: "Im Notenbild stehen zwei Noten genau übereinander. Was bedeutet das?", o: ["Sie erklingen gleichzeitig (harmonisch).", "Sie erklingen nacheinander (melodisch).", "Die obere Note ist lauter.", "Die Noten sind gleich hoch."], a: 0, h: "Übereinander geschrieben heißt: zur selben Zeit.", x: "Übereinander = gleichzeitig = harmonisches Intervall." },
+    { t: "mc", q: "Derselbe Ton wird zweimal gespielt, zum Beispiel c–c. Welches Intervall ist das?", o: ["Prima", "Oktave", "Sekunde", "gar kein Intervall"], a: 0, h: "prima heißt „die erste“: Man bleibt auf der ersten Stufe.", x: "Zwei gleiche Töne bilden eine Prima (Tonwiederholung)." },
+    { t: "gap", q: "Ein Intervall ist der {0} zwischen zwei Tönen. Erklingen die Töne nacheinander, ist es {1}, erklingen sie gleichzeitig, ist es {2}.", o: [["Abstand", "Lautstärkeunterschied", "Takt"], ["melodisch", "harmonisch", "dynamisch"], ["harmonisch", "melodisch", "rhythmisch"]], a: [0, 0, 0], h: "Melodie = nacheinander, Harmonie = zusammen.", x: "Abstand, melodisch (nacheinander), harmonisch (gleichzeitig)." },
+    { t: "mc", q: "Wie heißen die sieben Stammtöne in Deutschland?", o: ["c d e f g a h", "c d e f g a b", "a b c d e f g", "do re mi fa so la ti"], a: 0, h: "Im Deutschen gibt es eine Besonderheit beim letzten Ton.", x: "c d e f g a h. Im Englischen heißt das h „B“, bei uns ist b das erniedrigte h." },
+    { t: "tf", q: "Die Sekunde ist das Intervall zwischen zwei direkt benachbarten Stammtönen, zum Beispiel d–e.", a: true, h: "secunda = die zweite. Von d aus ist e die zweite Stufe.", x: "Richtig: Zwei Nachbartöne bilden eine Sekunde." }
+  ],
+  namen: [
+    { t: "order", q: "Bring die Intervalle in die richtige Reihenfolge, vom kleinsten zum größten. Tippe sie nacheinander an.", o: NUMNAMES.slice(), h: "Prima ist die 1, Oktave die 8. Denk an Quartett (4) und Quintett (5).", x: "Prima, Sekunde, Terz, Quarte, Quinte, Sexte, Septime, Oktave." },
+    { t: "pairs", q: "Ordne jeder Zahl der Stufen das richtige Intervall zu.", l: ["2 Stufen", "4 Stufen", "6 Stufen", "7 Stufen"], o: ["Sekunde", "Quarte", "Sexte", "Septime"], h: "Septime wie September, Sexte wie Sextett.", x: "2 = Sekunde, 4 = Quarte, 6 = Sexte, 7 = Septime." },
+    { t: "pairs", q: "Ordne jeder Zahl der Stufen das richtige Intervall zu.", l: ["3 Stufen", "5 Stufen", "8 Stufen", "1 Stufe"], o: ["Terz", "Quinte", "Oktave", "Prima"], h: "Oktopus = 8 Arme. Quintett = 5 Musiker.", x: "3 = Terz, 5 = Quinte, 8 = Oktave, 1 = Prima." },
+    { t: "mc", q: "Welches Intervall umfasst 7 Stufen?", o: ["Septime", "Sexte", "Quinte", "Oktave"], a: 0, h: "Der September war bei den Römern der 7. Monat.", x: "7 Stufen = Septime. Verwechsle sie nicht mit der Sexte (6)." },
+    { t: "mc", q: "Welches Intervall umfasst 8 Stufen, zum Beispiel c′ bis c″?", o: ["Oktave", "Septime", "Prima", "Quinte"], a: 0, h: "Oktopus: acht Arme.", x: "8 Stufen = Oktave. Der Ton oben hat denselben Namen wie unten." },
+    { t: "mc", q: "Was bedeutet das lateinische Wort „quinta“?", o: ["die Fünfte", "die Vierte", "die Sechste", "die Erste"], a: 0, h: "Ein Quintett hat fünf Musiker.", x: "quinta = die Fünfte, also hat die Quinte 5 Stufen." },
+    { t: "mc", q: "Welches Intervall hat 4 Stufen?", o: ["Quarte", "Quinte", "Terz", "Sexte"], a: 0, h: "Quartett = 4.", x: "4 Stufen = Quarte." },
+    { t: "tf", q: "Die Sexte ist größer als die Septime.", a: false, h: "Sexte = 6, Septime = 7.", x: "Falsch: Sexte = 6 Stufen, Septime = 7 Stufen. Die Septime ist größer." }
+  ],
+  noten: [
+    { t: "mc", q: "Beide Noten stehen auf Linien. Welche Intervalle kommen in Frage?", o: ["Terz, Quinte oder Septime", "Sekunde, Quarte oder Sexte", "nur die Oktave", "nur die Prima"], a: 0, h: "Von Linie zu Linie springst du immer zwei Stufen weiter: 1, 3, 5, 7 …", x: "Linie zu Linie (oder Zwischenraum zu Zwischenraum) ergibt ungerade Zahlen: Terz, Quinte, Septime." },
+    { t: "mc", q: "Eine Note steht auf einer Linie, die andere im Zwischenraum. Welche Intervalle kommen in Frage?", o: ["Sekunde, Quarte, Sexte oder Oktave", "Terz, Quinte oder Septime", "nur die Prima", "nur die Terz"], a: 0, h: "Linie und Zwischenraum wechseln sich ab: 1 Linie, 2 Zwischenraum, 3 Linie …", x: "Linie zu Zwischenraum ergibt gerade Zahlen: Sekunde, Quarte, Sexte, Oktave." },
+    { t: "tf", q: "Beim Zählen im Notenbild zählt man nur die Linien, nicht die Zwischenräume.", a: false, h: "Jede Stufe zählt: Linie, Zwischenraum, Linie …", x: "Falsch: Linien und Zwischenräume zählen beide." }
+  ],
+  schreiben: [
+    { t: "tf", q: "Wenn ich eine Terz abwärts notieren soll, zähle ich von der gegebenen Note nach unten: 1, 2, 3.", a: true, h: "Abwärts heißt: nach unten zählen.", x: "Richtig: Die gegebene Note ist die 1, dann zählst du nach unten weiter." }
+  ],
+  tasten: [
+    { t: "mc", q: "Was ist ein Halbtonschritt?", o: ["der Schritt zur direkt benachbarten Taste (auch schwarz)", "der Schritt über eine weiße Taste hinweg", "der Abstand c bis c′", "eine halbe Note"], a: 0, h: "Es ist der kleinste Abstand auf der Klaviatur.", x: "Ein Halbtonschritt ist der kleinste Schritt: von einer Taste zur direkt nächsten." },
+    { t: "mc", q: "Zwischen welchen weißen Tasten liegt keine schwarze Taste?", o: ["e–f und h–c", "c–d und f–g", "d–e und a–h", "g–a und c–d"], a: 0, h: "Schau dir die Klaviatur an: Wo fehlen die schwarzen Tasten?", x: "e–f und h–c sind natürliche Halbtonschritte." },
+    { t: "mc", q: "Wie viele Halbtöne hat ein Ganztonschritt?", o: ["2", "1", "3", "4"], a: 0, h: "Ganz = zwei Hälften.", x: "Ein Ganzton besteht aus 2 Halbtönen, zum Beispiel c–cis–d." },
+    { t: "tf", q: "c–d ist ein Ganztonschritt.", a: true, h: "Zwischen c und d liegt eine schwarze Taste.", x: "Richtig: c → cis → d sind 2 Halbtöne." },
+    { t: "tf", q: "e–f ist ein Ganztonschritt.", a: false, h: "Liegt zwischen e und f eine schwarze Taste?", x: "Falsch: e–f ist ein Halbtonschritt, da liegt keine schwarze Taste dazwischen." },
+    { t: "mc", q: "Wie viele Halbtöne hat eine Oktave?", o: ["12", "8", "7", "10"], a: 0, h: "Zähle alle Tasten von c bis zum nächsten c, schwarze mit.", x: "12 Halbtöne: 7 weiße und 5 schwarze Tasten bis zum nächsten c." },
+    { t: "mc", q: "Wie heißt der Ton eine schwarze Taste über f?", o: ["fis", "fes", "g", "es"], a: 0, h: "Ein Kreuz (♯) erhöht um einen Halbton und hängt „-is“ an.", x: "f um einen Halbton erhöht heißt fis." },
+    { t: "mc", q: "Wie heißt h um einen Halbton erniedrigt?", o: ["b", "hes", "his", "as"], a: 0, h: "Das ist eine deutsche Besonderheit.", x: "h erniedrigt heißt b. Sonst hängt man „-es“ an: e → es, a → as." }
+  ],
+  arten: [
+    { t: "mc", q: "Welche Intervalle sind „rein“?", o: ["Prima, Quarte, Quinte, Oktave", "Sekunde, Terz, Sexte, Septime", "nur die Oktave", "alle Intervalle"], a: 0, h: "Es sind die 1, 4, 5 und 8.", x: "Rein sind Prima, Quarte, Quinte und Oktave." },
+    { t: "mc", q: "Welche Intervalle gibt es „groß“ und „klein“?", o: ["Sekunde, Terz, Sexte, Septime", "Prima, Quarte, Quinte, Oktave", "nur die Terz", "Quarte und Quinte"], a: 0, h: "Es sind die 2, 3, 6 und 7.", x: "Groß oder klein: Sekunde, Terz, Sexte und Septime." },
+    { t: "mc", q: "Wie viele Halbtöne hat eine große Terz?", o: ["4", "3", "5", "2"], a: 0, h: "c–e: c, cis, d, dis, e. Wie viele Schritte?", x: "Große Terz = 4 Halbtöne (c–e). Kleine Terz = 3 Halbtöne (e–g)." },
+    { t: "mc", q: "Wie viele Halbtöne hat eine kleine Terz?", o: ["3", "4", "2", "5"], a: 0, h: "Klein ist einen Halbton weniger als groß (4).", x: "Kleine Terz = 3 Halbtöne, zum Beispiel e–g oder a–c." },
+    { t: "mc", q: "Wie viele Halbtöne hat eine reine Quinte?", o: ["7", "5", "6", "8"], a: 0, h: "c–g: Zähle alle Tasten dazwischen mit.", x: "Reine Quinte = 7 Halbtöne, zum Beispiel c–g." },
+    { t: "mc", q: "Wie viele Halbtöne hat eine kleine Sekunde?", o: ["1", "2", "0", "3"], a: 0, h: "Das ist der kleinste Schritt überhaupt.", x: "Kleine Sekunde = 1 Halbton, zum Beispiel e–f oder h–c." },
+    { t: "tf", q: "Es gibt eine „große Quinte“.", a: false, h: "Die Quinte gehört zu den reinen Intervallen.", x: "Falsch: Die Quinte ist rein. Groß und klein gibt es nur bei Sekunde, Terz, Sexte und Septime." },
+    { t: "mc", q: "Wie viele Halbtöne hat eine reine Quarte?", o: ["5", "4", "6", "7"], a: 0, h: "c–f: c, cis, d, dis, e, f.", x: "Reine Quarte = 5 Halbtöne, zum Beispiel c–f." },
+    { t: "mc", q: "Was ist der Unterschied zwischen großer und kleiner Sekunde?", o: ["genau ein Halbton", "eine ganze Stufe", "die große ist lauter", "es gibt keinen"], a: 0, h: "Groß und klein unterscheiden sich immer um gleich viel.", x: "Große Sekunde = 2 Halbtöne, kleine Sekunde = 1 Halbton. Der Unterschied ist ein Halbton." }
+  ],
+  hoeren: [
+    { t: "mc", q: "Mit welchem Merklied kannst du dir die Quinte merken?", o: ["Morgen kommt der Weihnachtsmann", "Alle meine Entchen", "O Tannenbaum", "Somewhere Over the Rainbow"], a: 0, h: "Mor-gen kommt: Das ist ein großer, heller Sprung.", x: "„Morgen kommt der Weihnachtsmann“ beginnt mit einer Quinte." },
+    { t: "mc", q: "„Alle meine Entchen“ beginnt mit welchem Intervall?", o: ["große Sekunde", "Terz", "Quarte", "Oktave"], a: 0, h: "Al-le: Das ist nur ein kleiner Schritt.", x: "Al-le meine Entchen: c–d = große Sekunde." },
+    { t: "mc", q: "Welches Merklied passt zur Oktave?", o: ["Somewhere Over the Rainbow", "O Tannenbaum", "Oh When the Saints", "Jingle Bells"], a: 0, h: "Some-where: ein riesiger Sprung nach oben.", x: "„Somewhere Over the Rainbow“ beginnt mit einer Oktave." },
+    { t: "mc", q: "„O Tannenbaum“ beginnt mit welchem Intervall?", o: ["Quarte", "Quinte", "Terz", "Sexte"], a: 0, h: "O Tan-nen-baum: Der Sprung ist kleiner als bei „Morgen kommt der Weihnachtsmann“.", x: "„O Tannenbaum“ beginnt mit einer Quarte." }
+  ],
+  wirkung: [
+    { t: "mc", q: "Was bedeutet „Konsonanz“?", o: ["ein Zusammenklang, der ruhig und wohlklingend wirkt", "ein Zusammenklang, der sich reibt", "ein besonders lauter Ton", "ein Ton ohne Vorzeichen"], a: 0, h: "con-sonare (lateinisch) = zusammen klingen.", x: "Konsonanz: Die Töne verschmelzen, der Klang wirkt ruhig." },
+    { t: "mc", q: "Was bedeutet „Dissonanz“?", o: ["ein Zusammenklang, der reibt und Spannung erzeugt", "ein besonders schöner Zusammenklang", "zwei gleiche Töne", "ein sehr leiser Klang"], a: 0, h: "dis = auseinander.", x: "Dissonanz: Die Töne reiben sich, der Klang will sich auflösen." },
+    { t: "sort", q: "Sortiere: Klingen diese Intervalle eher konsonant oder dissonant?", bins: ["konsonant", "dissonant"], l: ["Oktave", "kleine Sekunde", "Quinte", "große Septime", "große Terz", "Tritonus"], a: [0, 1, 0, 1, 0, 1], h: "Sekunden, Septimen und der Tritonus reiben sich.", x: "Konsonant: Oktave, Quinte, Terz. Dissonant: Sekunde, Septime, Tritonus." },
+    { t: "sort", q: "Sortiere: konsonant oder dissonant?", bins: ["konsonant", "dissonant"], l: ["große Sexte", "große Sekunde", "Prima", "kleine Septime", "kleine Terz"], a: [0, 1, 0, 1, 0], h: "Terzen und Sexten klingen voll und warm.", x: "Konsonant: Sexte, Prima, Terz. Dissonant: Sekunde, Septime." },
+    { t: "mc", q: "Ein Werbejingle soll freundlich und eingängig klingen. Welche Intervalle passen am besten?", o: ["Terzen und Quinten", "kleine Sekunden und Tritoni", "nur Septimen", "nur Dissonanzen"], a: 0, h: "Freundlich = ruhig und wohlklingend.", x: "Konsonanzen wie Terzen und Quinten wirken freundlich. Das nutzt die Werbung." },
+    { t: "mc", q: "In der Filmmusik zu „Der weiße Hai“ wiederholt sich ein Intervall ganz bedrohlich. Welches?", o: ["kleine Sekunde", "Oktave", "Quinte", "große Terz"], a: 0, h: "Ein ganz enger, reibender Abstand.", x: "Die kleine Sekunde (e–f, e–f …) erzeugt Spannung und Gefahr." },
+    { t: "mc", q: "Der Tritonus hatte früher einen Spitznamen. Welchen?", o: ["„Teufel in der Musik“", "„König der Töne“", "„Engelsklang“", "„Glockenton“"], a: 0, h: "Er klingt sehr spannungsvoll und unheimlich.", x: "Lateinisch „diabolus in musica“, der Teufel in der Musik." },
+    { t: "tf", q: "Dissonanzen sind „falsch“ und kommen in guter Musik nicht vor.", a: false, h: "Ohne Spannung wäre Musik langweilig.", x: "Falsch: Dissonanzen erzeugen Spannung. Komponisten setzen sie ganz gezielt ein." },
+    { t: "mc", q: "Welches Intervall klingt am stärksten „verschmelzend“, fast wie ein einziger Ton?", o: ["Oktave", "kleine Sekunde", "große Septime", "Tritonus"], a: 0, h: "Der obere Ton hat denselben Namen wie der untere.", x: "Die Oktave verschmilzt am stärksten: Der obere Ton schwingt genau doppelt so schnell." }
+  ]
+};
+Object.entries(FACTS).forEach(([st, arr]) => arr.forEach((t, i) => { t.st = st; t.id = st + "-f" + i; t.skill = "wissen"; }));
+
+/* ---------- Generatoren ---------- */
+let GEN = 0; const gid = p => p + "-" + Date.now().toString(36) + "-" + (GEN++);
+function stepList(n1, n2) {
+  const up = n1.d <= n2.d, out = [];
+  for (let d = n1.d; up ? d <= n2.d : d >= n2.d; d += up ? 1 : -1) out.push(LETTERS[mod(d, 7)]);
+  return out.map((l, i) => `${i === 0 ? noteName(n1) : i === out.length - 1 ? noteName(n2) : l}(${i + 1})`).join(" ");
+}
+// Notennamen zählen (ohne Notenbild)
+function genLetters() {
+  const num = randInt(2, 8), lo = randInt(0, 6), n1 = { d: lo, a: 0 }, n2 = { d: lo + num - 1, a: 0 };
+  const wrong = shuffle([1, 2, 3, 4, 5, 6, 7, 8].filter(k => k !== num && Math.abs(k - num) <= 2)).slice(0, 3);
+  const opts = shuffle([num].concat(wrong));
+  return { id: gid("namen-l"), st: "namen", skill: "wissen", t: "mc", q: `Welches Intervall liegt zwischen <b>${noteName(n1)}</b> und dem nächsthöheren <b>${noteName(n2)}</b>?`, o: opts.map(k => NUMNAMES[k - 1]), a: opts.indexOf(num),
+    h: "Zähle die Notennamen mit dem ersten Ton: c d e f g a h c …", x: `${stepList(n1, n2)} = ${num} Stufen = <b>${NUMNAMES[num - 1]}</b>.` };
+}
+function genStaffName(o = {}) {
+  const num = o.num || pick(o.nums || [2, 3, 4, 5, 6, 7, 8]);
+  const mode = o.mode || (Math.random() < .3 ? "harm" : "mel");
+  const dir = mode === "harm" ? 1 : (o.dir || (Math.random() < .7 ? 1 : -1));
+  const lo = randInt(0, 11 - (num - 1));
+  const n1 = { d: dir > 0 ? lo : lo + num - 1, a: 0 }, n2 = { d: dir > 0 ? lo + num - 1 : lo, a: 0 };
+  return { id: gid("noten"), st: "noten", skill: "noten", t: "name", notes: [n1, n2], mode, a: num,
+    q: mode === "harm" ? "Welches Intervall siehst du? Die Töne erklingen gleichzeitig." : `Welches Intervall siehst du? Es geht <b>${dir > 0 ? "aufwärts" : "abwärts"}</b>.`,
+    h: "Die erste Note ist 1. Zähle jede Linie und jeden Zwischenraum bis zur zweiten Note.", x: `${stepList(n1, n2)} = <b>${NUMNAMES[num - 1]}</b>.` };
+}
+function genPlace(o = {}) {
+  const num = o.num || pick(o.nums || [2, 3, 4, 5, 6, 7, 8]), dir = o.dir || 1;
+  let base;
+  do { base = randInt(0, 10); } while (base + dir * (num - 1) < -1 || base + dir * (num - 1) > 12);
+  const n1 = { d: base, a: 0 }, target = base + dir * (num - 1);
+  return { id: gid("schreiben"), st: "schreiben", skill: "noten", t: "place", base: n1, a: target, num, dir,
+    q: `Notiere eine <b>${NUMNAMES[num - 1]} ${dir > 0 ? "aufwärts" : "abwärts"}</b> von ${noteName(n1, true)}.`,
+    h: `Die Note ${noteName(n1)} ist die 1. Zähle ${dir > 0 ? "nach oben" : "nach unten"} bis ${num}.`, x: `${stepList(n1, { d: target, a: 0 })}: Die zweite Note ist <b>${noteName({ d: target, a: 0 }, true)}</b>.` };
+}
+function genKCount(o = {}) {
+  const semis = o.semis != null ? o.semis : pick(o.set || [1, 2, 3, 4, 5, 7]);
+  let k1; do { k1 = randInt(60, 71); } while ((o.white && isBlack(k1)) || k1 + semis > 83 || (o.white && isBlack(k1 + semis)));
+  const k2 = k1 + semis, steps = []; for (let m = k1; m <= k2; m++) steps.push(m);
+  return { id: gid("tasten-k"), st: "tasten", skill: "halbton", t: "kcount", k1, k2, a: semis,
+    q: `Wie viele <b>Halbtonschritte</b> liegen zwischen den beiden markierten Tasten?`, h: "Zähle jeden Schritt zur direkt nächsten Taste. Schwarze Tasten zählen mit.",
+    x: `${steps.map(midiName).join(" → ")}: <b>${semis} Halbtöne</b>.` };
+}
+const KTAP = [[1, "einen Halbton"], [2, "einen Ganzton"], [3, "eine kleine Terz"], [4, "eine große Terz"], [5, "eine reine Quarte"], [7, "eine reine Quinte"]];
+function genKTap(o = {}) {
+  const [semis, label] = o.pair || pick(KTAP);
+  let k1; do { k1 = pick([60, 62, 64, 65, 67, 69, 71]); } while (k1 + semis > 83);
+  return { id: gid("tasten-t"), st: "tasten", skill: "halbton", t: "ktap", k1, a: k1 + semis, semis,
+    q: `Tippe die Taste, die <b>${label}</b>${o.help && semis > 1 ? ` (${semis} Halbtöne)` : ""} über <b>${midiName(k1)}</b> liegt.`, h: `${label.replace(/^eine?n? /, "")}: ${semis} Halbtonschritte. Zähle von ${midiName(k1)} aus jede Taste.`,
+    x: `${Array.from({ length: semis + 1 }, (_, i) => midiName(k1 + i)).join(" → ")}: Die Taste heißt <b>${KEY_NAMES[mod(k1 + semis, 12)]}</b>.` };
+}
+// Intervall mit Art bestimmen
+const QPOOL_EASY = ["c e", "e g", "d f", "f a", "g h", "a c", "h d", "c d", "e f", "h c", "a h", "c g", "d a", "e h", "c f", "d g", "e a", "c a", "e c", "d h", "a f", "c h", "d c", "g f", "f e", "c c"];
+const QPOOL_ACC = ["c es", "d fis", "g b", "a cis", "e gis", "f as", "c as", "c b", "f b", "e fis", "d b", "g es", "es g", "b d", "fis a", "c fis"];
+function genQuality(o = {}) {
+  const [n1, n2] = pairOf(...pick(o.acc ? QPOOL_ACC : QPOOL_EASY).split(" "));
+  const iv = intervalOf(n1, n2), right = fullName(iv.num, iv.q);
+  const cands = new Set();
+  if (PERFECT.includes(iv.num)) { if (iv.num !== 1 && iv.num !== 8) cands.add(fullName(iv.num, iv.q === "rein" ? "übermäßig" : "rein")); }
+  else cands.add(fullName(iv.num, iv.q === "groß" ? "klein" : "groß"));
+  [iv.num - 1, iv.num + 1].filter(k => k >= 2 && k <= 7).forEach(k => cands.add(fullName(k, PERFECT.includes(k) ? "rein" : pick(["groß", "klein"]))));
+  if (!PERFECT.includes(iv.num)) cands.add("reine " + NUMNAMES[iv.num - 1]);
+  for (const k of shuffle([2, 3, 4, 5, 6, 7])) { if (cands.size >= 5) break; cands.add(fullName(k, PERFECT.includes(k) ? "rein" : pick(["groß", "klein"]))); }
+  const wrong = shuffle([...cands].filter(c => c !== right)).slice(0, 3);
+  const opts = shuffle([right].concat(wrong));
+  const mode = o.mode || (Math.random() < .5 ? "harm" : "mel");
+  const steps = []; for (let m = midiOf(n1); m <= midiOf(n2); m++) steps.push(m);
+  return { id: gid("arten"), st: "arten", skill: "halbton", t: "mc", q: `Bestimme das Intervall genau: <b>${noteName(n1)} – ${noteName(n2)}</b>`, o: opts, a: opts.indexOf(right),
+    vis: { staff: { notes: [n1, n2], mode }, keys: o.keys ? { marks: { [midiOf(n1)]: "a", [midiOf(n2)]: "b" } } : null, play: [midiOf(n1), midiOf(n2), mode] },
+    how: { keys: { marks: { [midiOf(n1)]: "a", [midiOf(n2)]: "b" }, steps } },
+    h: "Erst Stufen zählen (Name), dann Halbtöne zählen (Art). Die Klaviatur hilft.", x: `${stepList(n1, n2)} = ${NUMNAMES[iv.num - 1]}. ${steps.length - 1} Halbtöne = <b>${right}</b>.` };
+}
+// Hören
+const EAR_SETS = [[0, 7, 12], [2, 4, 7], [5, 7, 12], [2, 7, 12], [4, 7, 9], [2, 4, 5, 7], [5, 7, 9, 12], [3, 4, 7, 12], [2, 5, 9, 12], [1, 2, 4, 7]];
+function earLabel(s, simple) { const b = BYSEMI[s]; return simple && b.q !== "übermäßig" ? NUMNAMES[b.num - 1] : b.label; }
+function genEar(o = {}) {
+  const set = o.set || pick(EAR_SETS), s = pick(set), simple = o.simple !== false && !set.some(k => [1, 3, 8, 10, 11, 6].includes(k));
+  const mode = o.mode || (Math.random() < .25 ? "harm" : "mel");
+  const dir = mode === "mel" && o.down ? -1 : 1;
+  const base = dir > 0 ? randInt(55, 67) : randInt(67, 76), m2 = base + dir * s;
+  const opts = set.map(k => earLabel(k, simple));
+  return { id: gid("hoeren"), st: "hoeren", skill: "hoeren", t: "mc", q: `Hör genau hin: Welches Intervall erklingt?${mode === "harm" ? " (gleichzeitig)" : dir < 0 ? " (abwärts)" : ""}`, o: opts, a: set.indexOf(s), autoplay: true,
+    vis: { play: [base, m2, mode] }, h: "Denk an die Merklieder: " + set.map(k => `${earLabel(k, simple)}: ${BYSEMI[k].up}`).join(" · "),
+    x: `Das war eine <b>${BYSEMI[s].label}</b>. Merklied: ${BYSEMI[s].up}.` };
+}
+function genEarDir() {
+  const r = rnd(3), s = pick([2, 3, 4, 5, 7, 9]), base = randInt(60, 67);
+  const m2 = r === 0 ? base + s : r === 1 ? base - s : base;
+  return { id: gid("hoeren-r"), st: "hoeren", skill: "hoeren", t: "mc", q: "Geht das Intervall nach oben, nach unten oder bleibt der Ton gleich?", o: ["aufwärts", "abwärts", "gleich (Prima)"], a: r, autoplay: true,
+    vis: { play: [base, m2, "mel"] }, h: "Sing die beiden Töne leise nach. Geht deine Stimme hoch oder runter?", x: `Das Intervall ging ${["aufwärts", "abwärts", "nirgendwohin: zweimal derselbe Ton, also eine Prima"][r]}.` };
+}
+function genEarTerz() {
+  const big = Math.random() < .5, base = randInt(57, 67);
+  return { id: gid("hoeren-t"), st: "hoeren", skill: "hoeren", t: "mc", q: "Große oder kleine Terz? Die große klingt hell und fröhlich, die kleine etwas dunkler und trauriger.", o: ["große Terz", "kleine Terz"], a: big ? 0 : 1, autoplay: true,
+    vis: { play: [base, base + (big ? 4 : 3), "harm"] }, h: "Große Terz: „Oh When the Saints“. Kleine Terz: „Kuckuck, Kuckuck“ (abwärts).", x: `Das war eine <b>${big ? "große" : "kleine"} Terz</b> (${big ? 4 : 3} Halbtöne).` };
+}
+function genEarCons() {
+  const s = pick([1, 2, 3, 4, 6, 7, 9, 10, 11, 12]), cons = CONSONANT.includes(s), base = randInt(55, 64);
+  return { id: gid("wirkung-h"), st: "wirkung", skill: "hoeren", t: "mc", q: "Hör dir den Zusammenklang an. Klingt er eher konsonant oder dissonant?", o: ["konsonant (ruhig, verschmelzend)", "dissonant (reibend, spannungsvoll)"], a: cons ? 0 : 1, autoplay: true,
+    vis: { play: [base, base + s, "harm"] }, h: "Reiben sich die Töne, als ob sie wackeln? Dann ist es dissonant.", x: `Das war eine <b>${BYSEMI[s].label}</b>, sie klingt ${cons ? "konsonant" : "dissonant"}.` };
+}
+const take = (arr, n) => shuffle(arr).slice(0, n);
+
+/* ---------- Aufgaben einer Station ---------- */
+function stationTasks(id) {
+  const F = FACTS[id] || [];
+  switch (id) {
+    case "begriff": { const gap = F.find(t => t.t === "gap"); return shuffle(take(F.filter(t => t !== gap), 7)).concat([gap]); }
+    case "namen": return [F[0], genLetters(), F[1], genLetters(), ...take(F.slice(3), 2), F[2], genLetters()];
+    case "noten": return [genStaffName({ nums: [2, 3], dir: 1, mode: "mel" }), genStaffName({ nums: [3, 4, 5], dir: 1, mode: "mel" }), take(F.slice(0, 2), 1)[0],
+      genStaffName({ nums: [5, 6, 8], dir: 1 }), genStaffName({ nums: [2, 3, 4], dir: -1, mode: "mel" }), genStaffName({ nums: [3, 5, 6], mode: "harm" }), genStaffName({ nums: [6, 7, 8] }), genStaffName({ nums: [4, 5, 7], dir: -1, mode: "mel" })];
+    case "schreiben": return [genPlace({ nums: [2, 3] }), genPlace({ nums: [3, 4] }), genPlace({ nums: [5] }), F[0], genPlace({ nums: [2, 3], dir: -1 }), genPlace({ nums: [6, 7, 8] }), genPlace({ nums: [4, 5], dir: -1 }), genPlace({ nums: [6, 7] })];
+    case "tasten": return [F[0], F[1], genKCount({ set: [1, 2], white: true }), F[2], genKCount({ set: [3, 4, 5] }), genKTap({ pair: pick(KTAP.slice(0, 2)), help: true }), take(F.slice(3), 1)[0], genKTap({ pair: pick(KTAP.slice(2)), help: true })];
+    case "arten": return [F[0], F[1], take(F.slice(2, 6), 1)[0], genQuality({ keys: true }), genQuality({ keys: true }), take(F.slice(6), 1)[0], genQuality({ keys: true }), genQuality({ keys: true, acc: true })];
+    case "hoeren": return [genEarDir(), genEar({ set: [0, 7, 12] }), take(F, 1)[0], genEar({ set: pick([[2, 4, 7], [2, 7, 12]]) }), genEar({ set: pick([[5, 7, 12], [4, 7, 9]]) }), genEarTerz(), genEar({ set: pick([[2, 4, 5, 7], [5, 7, 9, 12]]) }), genEar({ set: [0, 7, 12], mode: "harm" })];
+    case "wirkung": return [F[0], F[1], genEarCons(), F[2], genEarCons(), ...take(F.slice(4), 2), F[3]];
+  }
+  return [];
+}
+/* ---------- Faktenblitz: 10 schnelle Wissensfragen ---------- */
+function blitzTasks() {
+  const pool = [].concat(...Object.values(FACTS)).filter(t => ["mc", "tf"].includes(t.t) && !t.vis);
+  return shuffle(take(pool, 8).concat([genLetters(), genLetters()]));
+}
+/* ---------- Bossfight: drei Phasen ---------- */
+function bossTasks() {
+  const fact = st => pick(FACTS[st].filter(t => ["mc", "tf", "gap"].includes(t.t)));
+  return [
+    fact("begriff"), genLetters(), fact("arten"),
+    genStaffName({ nums: [3, 4, 5, 6], dir: -1, mode: "mel" }), genPlace({ nums: [4, 5, 6, 7], dir: pick([1, -1]) }), genKCount({ set: [3, 4, 5, 7, 9] }), genStaffName({ nums: [2, 5, 7], mode: "harm" }),
+    genQuality({ mode: "harm" }), genEar({ set: pick([[2, 4, 5, 7], [5, 7, 9, 12], [3, 4, 7, 12]]) }), genQuality({ acc: true }), fact("wirkung"), genEarTerz(), genEar({ set: pick([[0, 7, 12], [4, 7, 9]]), mode: "harm" }), genEarCons()
+  ].map(t => Object.assign({}, t));
+}
+
+/* ============ AUFGABEN ANZEIGEN UND PRÜFEN ============ */
+function visHTML(t) {
+  const v = t.vis || {}; let h = "";
+  if (t.t === "name") h += staffSVG({ notes: t.notes, mode: t.mode, W: 300 });
+  if (v.staff) h += staffSVG({ notes: v.staff.notes, mode: v.staff.mode, W: 300 });
+  if (v.keys) h += keyboardSVG({ marks: v.keys.marks });
+  if (t.t === "kcount") h += keyboardSVG({ marks: { [t.k1]: "a", [t.k2]: "b" } });
+  if (v.play) h += `<div class="row center"><button class="btn primary big" data-act="replay">▶ ${t.autoplay ? "Nochmal anhören" : "Anhören"}</button></div>`;
+  return h ? `<div class="vis">${h}</div>` : "";
+}
+function optBtn(i, label, extra = "") { return `<button class="opt" data-i="${i}" ${extra}>${label}</button>`; }
+
+function renderTask(t, el, onAnswer) {
+  const area = el.querySelector(".answer");
+  const done = () => el.classList.contains("answered");
+  const checkBtn = `<div class="row"><button class="btn primary" data-act="check" disabled>Prüfen</button></div>`;
+  let h = "";
+  switch (t.t) {
+    case "mc": {
+      const order = t.keepOrder ? t.o.map((_, i) => i) : shuffle(t.o.map((_, i) => i));
+      h = `<div class="opts${t.o.length > 4 ? " many" : ""}">${order.map(i => optBtn(i, t.o[i])).join("")}</div>`; break;
+    }
+    case "tf": h = `<div class="opts tf">${optBtn(1, "✓ Richtig")}${optBtn(0, "✗ Falsch")}</div>`; break;
+    case "name": h = `<div class="opts names">${NUMNAMES.map((n, i) => optBtn(i + 1, `<span class="dot" style="background:${icol(i + 1)}"></span>${n}`)).join("")}</div>`; break;
+    case "kcount": h = `<div class="opts nums">${Array.from({ length: 12 }, (_, i) => optBtn(i + 1, String(i + 1))).join("")}</div>`; break;
+    case "gap": {
+      let txt = esc(t.q).replace(/\{(\d)\}/g, (m, k) => `<select class="gapsel" data-k="${k}" aria-label="Lücke ${+k + 1}"><option value="">…</option>${shuffle(t.o[k].map((_, i) => i)).map(i => `<option value="${i}">${esc(t.o[k][i])}</option>`).join("")}</select>`);
+      h = `<p class="gaptext">${txt}</p>${checkBtn}`; break;
+    }
+    case "order": h = `<div class="slots">${t.o.map((_, i) => `<span class="slot" data-s="${i}">${i + 1}</span>`).join("")}</div><div class="opts chips">${shuffle(t.o.map((_, i) => i)).map(i => optBtn(i, t.o[i])).join("")}</div><div class="row"><button class="btn ghost small" data-act="undo">Zurücksetzen</button><button class="btn primary" data-act="check" disabled>Prüfen</button></div>`; break;
+    case "pairs": {
+      const perm = shuffle(t.o.map((_, i) => i));
+      h = `<div class="pairs">${t.l.map((l, i) => `<label class="pair"><span>${esc(l)}</span><select data-k="${i}"><option value="">wählen …</option>${perm.map(j => `<option value="${j}">${esc(t.o[j])}</option>`).join("")}</select></label>`).join("")}</div>${checkBtn}`; break;
+    }
+    case "sort": h = `<div class="sorts">${t.l.map((l, i) => `<div class="sortrow" data-k="${i}"><span>${esc(l)}</span><div class="seg">${t.bins.map((b, j) => `<button class="segb" data-b="${j}">${esc(b)}</button>`).join("")}</div></div>`).join("")}</div>${checkBtn}`; break;
+    case "place": h = `<div class="placebox">${staffSVG({ notes: [t.base], mode: "mel", W: 300, tap: true, id: "placeStaff" })}<p class="pname" aria-live="polite">Tippe ins Notensystem</p><div class="nudge"><button class="btn ghost" data-act="down" aria-label="Note tiefer">▼ tiefer</button><button class="btn ghost" data-act="up" aria-label="Note höher">▲ höher</button></div></div>${checkBtn}`; break;
+    case "ktap": h = `<div class="kbdwrap">${keyboardSVG({ marks: { [t.k1]: "a" } })}</div><p class="pname" aria-live="polite">Tippe eine Taste an.</p>${checkBtn}`; break;
+  }
+  area.innerHTML = h;
+  const chk = area.querySelector('[data-act="check"]');
+  // Antwortlogik je Typ
+  if (["mc", "tf", "name", "kcount"].includes(t.t)) {
+    area.querySelectorAll(".opt").forEach(b => b.onclick = () => { if (done()) return; b.classList.add("chosen"); onAnswer(t.t === "tf" ? b.dataset.i === "1" : +b.dataset.i); });
+  }
+  if (t.t === "gap" || t.t === "pairs") {
+    const sels = [...area.querySelectorAll("select")];
+    sels.forEach(s => s.onchange = () => { chk.disabled = sels.some(x => x.value === ""); });
+    chk.onclick = () => { if (!done()) onAnswer(sels.map(s => +s.value)); };
+  }
+  if (t.t === "order") {
+    const seq = []; const slots = [...area.querySelectorAll(".slot")];
+    const upd = () => { slots.forEach((s, i) => { s.textContent = seq[i] != null ? t.o[seq[i]] : i + 1; s.classList.toggle("filled", seq[i] != null); }); area.querySelectorAll(".opt").forEach(b => b.disabled = seq.includes(+b.dataset.i)); chk.disabled = seq.length !== t.o.length; };
+    area.querySelectorAll(".opt").forEach(b => b.onclick = () => { if (done()) return; seq.push(+b.dataset.i); upd(); });
+    area.querySelector('[data-act="undo"]').onclick = () => { if (done()) return; seq.length = 0; upd(); };
+    chk.onclick = () => { if (!done()) onAnswer(seq.slice()); };
+  }
+  if (t.t === "sort") {
+    const val = t.l.map(() => null);
+    area.querySelectorAll(".sortrow").forEach(r => r.querySelectorAll(".segb").forEach(b => b.onclick = () => {
+      if (done()) return; val[+r.dataset.k] = +b.dataset.b; r.querySelectorAll(".segb").forEach(x => x.classList.toggle("on", x === b)); chk.disabled = val.includes(null);
+    }));
+    chk.onclick = () => { if (!done()) onAnswer(val.slice()); };
+  }
+  if (t.t === "place") {
+    let cur = null; const box = area.querySelector(".placebox");
+    const draw = () => {
+      box.querySelector("svg").outerHTML = staffSVG({ notes: [t.base], mode: "mel", W: 300, tap: true, id: "placeStaff", ghost: cur == null ? null : { d: cur } });
+      bindTap(); box.querySelector(".pname").textContent = cur == null ? "Tippe ins Notensystem" : "Deine Note: " + noteName({ d: cur, a: 0 }, true);
+      chk.disabled = cur == null;
+    };
+    const set = d => { if (done()) return; cur = Math.max(-2, Math.min(13, d)); draw(); if (soundOn()) playMidi(midiOf({ d: cur, a: 0 }), .8); };
+    function bindTap() {
+      const svg = box.querySelector("svg");
+      svg.onclick = e => { // nächstgelegene Stufe aus der Tippposition berechnen
+        const r = svg.getBoundingClientRect(), y = (e.clientY - r.top) * (130 / r.height);
+        set(Math.round(2 + (STAFF_YB - y) / 5));
+      };
+    }
+    bindTap();
+    area.querySelector('[data-act="up"]').onclick = () => set(cur == null ? t.base.d : cur + 1);
+    area.querySelector('[data-act="down"]').onclick = () => set(cur == null ? t.base.d : cur - 1);
+    chk.onclick = () => { if (!done() && cur != null) onAnswer(cur); };
+  }
+  if (t.t === "ktap") {
+    let cur = null;
+    const bind = () => area.querySelectorAll(".key").forEach(k => k.onclick = () => {
+      if (done()) return; cur = +k.dataset.m; if (soundOn()) playMidi(cur, .9);
+      area.querySelector(".kbdwrap").innerHTML = keyboardSVG({ marks: { [t.k1]: "a", [cur]: "sel" } }); bind();
+      area.querySelector(".pname").textContent = "Gewählt: " + KEY_NAMES[mod(cur, 12)]; chk.disabled = false;
+    });
+    bind();
+    chk.onclick = () => { if (!done() && cur != null) onAnswer(cur); };
+  }
+}
+
+function checkTask(t, v) {
+  switch (t.t) {
+    case "gap": return v.every((x, i) => x === t.a[i]);
+    case "order": return v.every((x, i) => x === i);
+    case "pairs": return v.every((x, i) => x === i);
+    case "sort": return v.every((x, i) => x === t.a[i]);
+    default: return v === t.a;
+  }
+}
+function correctHTML(t) {
+  switch (t.t) {
+    case "mc": return t.o[t.a];
+    case "tf": return t.a ? "Richtig" : "Falsch";
+    case "gap": return esc(t.q).replace(/\{(\d)\}/g, (m, k) => `<b>${esc(t.o[k][t.a[k]])}</b>`);
+    case "order": return t.o.join(" → ");
+    case "pairs": return t.l.map((l, i) => `${esc(l)} = <b>${esc(t.o[i])}</b>`).join(", ");
+    case "sort": return t.bins.map((b, j) => `${b}: <b>${t.l.filter((_, i) => t.a[i] === j).join(", ")}</b>`).join(" · ");
+    case "name": return NUMNAMES[t.a - 1];
+    case "place": return noteName({ d: t.a, a: 0 }, true);
+    case "kcount": return t.a + " Halbtöne";
+    case "ktap": return KEY_NAMES[mod(t.a, 12)];
+  }
+  return "";
+}
+// Ergebnis in der Aufgabe sichtbar machen
+function markTask(t, el, v, ok) {
+  el.classList.add("answered");
+  el.querySelectorAll("button.opt, .segb, select").forEach(b => b.disabled = true);
+  const chk = el.querySelector('[data-act="check"]'); if (chk) chk.disabled = true;
+  if (["mc", "tf", "name", "kcount"].includes(t.t)) {
+    const right = t.t === "tf" ? (t.a ? "1" : "0") : String(t.a);
+    el.querySelectorAll(".opt").forEach(b => { if (b.dataset.i === right) b.classList.add("right"); else if (b.classList.contains("chosen")) b.classList.add("wrong"); });
+  }
+  if (t.t === "sort") el.querySelectorAll(".sortrow").forEach(r => { const k = +r.dataset.k; r.classList.add(v[k] === t.a[k] ? "right" : "wrong"); });
+  if (t.t === "pairs") el.querySelectorAll(".pair select").forEach(s => s.parentElement.classList.add(+s.value === +s.dataset.k ? "right" : "wrong"));
+  if (t.t === "gap") el.querySelectorAll(".gapsel").forEach(s => s.classList.add(+s.value === t.a[+s.dataset.k] ? "right" : "wrong"));
+  if (t.t === "place") {
+    const box = el.querySelector(".placebox");
+    box.querySelector("svg").outerHTML = staffSVG({ notes: [t.base], mode: "mel", W: 300, ghost: { d: v, color: ok ? "var(--good)" : "var(--bad)" } });
+    if (soundOn()) playInterval(midiOf(t.base), midiOf({ d: v, a: 0 }), "mel");
+  }
+  if (t.t === "ktap") el.querySelector(".kbdwrap").innerHTML = keyboardSVG({ marks: { [t.k1]: "a", [v]: ok ? "good" : "bad", ...(ok ? {} : { [t.a]: "good" }) } });
+}
+// Lösungsweg (wird bei Fehlern gezeigt)
+function howHTML(t) {
+  if (t.t === "name") return staffSVG({ notes: t.notes, mode: t.mode, W: 300, count: true });
+  if (t.t === "place") return staffSVG({ notes: [t.base, { d: t.a, a: 0 }], mode: "mel", W: 300, count: true, colors: [null, "var(--good)"] });
+  if (t.t === "kcount") { const st = []; for (let m = t.k1; m <= t.k2; m++) st.push(m); return keyboardSVG({ marks: { [t.k1]: "a", [t.k2]: "b" }, steps: st }); }
+  if (t.t === "ktap") { const st = []; for (let m = t.k1; m <= t.a; m++) st.push(m); return keyboardSVG({ marks: { [t.k1]: "a", [t.a]: "good" }, steps: st }); }
+  if (t.how && t.how.keys) return keyboardSVG(t.how.keys);
+  return "";
+}
+
+/* ============ AUSWERTUNG UND LERNZETTEL ============ */
+const TOPIC_TIPS = {
+  begriff: "Erkläre jemandem in zwei Sätzen, was ein Intervall ist und was melodisch und harmonisch bedeutet.",
+  namen: "Sag die acht Namen laut von 1 bis 8 auf und denk an die Eselsbrücken: Quartett, Quintett, September, Oktopus.",
+  noten: "Nimm dein Musikheft und zähle bei fünf Intervallen Linie und Zwischenraum mit dem Finger ab. Die erste Note ist immer 1.",
+  schreiben: "Male ein Notensystem und schreibe zu einem Ton eine Terz, Quinte und Oktave dazu, aufwärts und abwärts.",
+  tasten: "Male dir eine kleine Klaviatur auf einen Zettel. Markiere e–f und h–c. Dort fehlt die schwarze Taste.",
+  arten: "Lerne die Halbtonzahlen: kleine Terz 3, große Terz 4, Quarte 5, Quinte 7, Oktave 12. Erst Stufen zählen, dann Halbtöne.",
+  hoeren: "Geh ins Hörlabor und spiel jedes Intervall dreimal ab. Sing dabei das passende Merklied leise mit.",
+  wirkung: "Merke: Konsonanz = ruhig und verschmelzend (Oktave, Quinte, Terz, Sexte). Dissonanz = reibend (Sekunde, Septime, Tritonus)."
+};
+const SKILL_TIPS = {
+  wissen: "Spiel zwei Runden Faktenblitz und lies dir den Lernzettel einmal laut vor.",
+  noten: "Zähle im Notenbild immer mit dem Finger: Linie, Zwischenraum, Linie … und vergiss die erste Note nicht.",
+  halbton: "Zeichne die Klaviatur in den Test, wenn es erlaubt ist (zum Beispiel am Rand). Dann kannst du Halbtöne einfach abzählen.",
+  hoeren: "Hör im Hörlabor jedes Intervall mehrmals. Verbinde es mit einem Merklied, das du wirklich kennst."
+};
+function gradeOf(p) {
+  if (p >= .87) return { n: "1", w: "sehr gut" };
+  if (p >= .73) return { n: "2", w: "gut" };
+  if (p >= .59) return { n: "3", w: "befriedigend" };
+  if (p >= .45) return { n: "4", w: "ausreichend" };
+  if (p >= .18) return { n: "5", w: "mangelhaft" };
+  return { n: "6", w: "ungenügend" };
+}
+function buildReport(won, results, jokersUsed) {
+  const right = results.filter(r => r.ok).length, n = results.length, p = n ? right / n : 0;
+  const topics = {}, skills = {};
+  results.forEach(r => {
+    const tp = r.t.st, sk = r.t.skill || "wissen";
+    topics[tp] = topics[tp] || { ok: 0, n: 0 }; topics[tp].n++; if (r.ok) topics[tp].ok++;
+    skills[sk] = skills[sk] || { ok: 0, n: 0 }; skills[sk].n++; if (r.ok) skills[sk].ok++;
+  });
+  // Bossaufgaben zählen doppelt, dazu kommen die Ergebnisse aus den Lagern
+  const rows = STATIONS.map(s => {
+    const b = topics[s.id] || { ok: 0, n: 0 }, h = S.stats[s.id] || { answered: 0, correct: 0 };
+    const tot = b.n * 2 + h.answered, ok = b.ok * 2 + h.correct;
+    return { id: s.id, p: tot ? ok / tot : null, b };
+  });
+  const strong = rows.filter(r => r.p != null && r.p >= .8).map(r => r.id);
+  const weak = rows.filter(r => r.p != null && r.p < .65).sort((a, b) => a.p - b.p).map(r => r.id);
+  const weakSkills = Object.entries(skills).filter(([, v]) => v.ok / v.n < .65).map(([k]) => k);
+  const strongSkills = Object.entries(skills).filter(([, v]) => v.n >= 2 && v.ok / v.n >= .8).map(([k]) => k);
+  return { at: Date.now(), won, right, n, p, grade: gradeOf(p), jokersUsed, skills, rows, strong, weak, weakSkills, strongSkills };
+}
+const stName = id => (STATIONS.find(s => s.id === id) || {}).topic || id;
+function reportHTML(rep) {
+  const pct = Math.round(rep.p * 100);
+  const lead = rep.p >= .87 ? "Hervorragend! Intervalle sind dein Ding. Damit kannst du entspannt in den Test gehen."
+    : rep.p >= .73 ? "Richtig gut! Fast alles sitzt. Schau dir die Punkte unten noch einmal an, dann wird es sehr gut."
+    : rep.p >= .59 ? "Solide Grundlage. Ein paar Themen wackeln noch. Übe gezielt die Punkte unten."
+    : rep.p >= .45 ? "Du bist auf dem Weg. Nimm dir die Schwächen unten einzeln vor und spiel die passenden Lager noch einmal."
+    : "Das war noch schwer. Kein Problem: Lies den Lernzettel, spiel die Lager der Reihe nach und versuch es dann noch einmal.";
+  const bar = p => `<span class="pbar"><i style="width:${p == null ? 0 : Math.round(p * 100)}%;background:${p == null ? "var(--line)" : p >= .8 ? "var(--good)" : p >= .65 ? "var(--gold)" : "var(--bad)"}"></i></span>`;
+  return `<div class="report">
+    <div class="rephead"><div class="grade"><span class="gnum">${rep.grade.n}</span><span class="small">${rep.grade.w}</span></div>
+      <div class="stack"><div class="kicker">${new Date(rep.at).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })} · ${rep.won ? "Boss besiegt" : "Boss nicht besiegt"}</div>
+      <p><b>${rep.right} von ${rep.n}</b> Bossaufgaben richtig (${pct} %)${rep.jokersUsed ? `, ${rep.jokersUsed} Joker benutzt` : ""}.</p><p>${lead}</p>
+      <p class="small">Die Note ist eine grobe Schätzung nach einer üblichen Notenskala. Der echte Test kann anders aussehen.</p></div></div>
+    <h3>Themen</h3>
+    <div class="reprows">${rep.rows.map(r => `<div class="reprow"><span>${esc(stName(r.id))}</span>${bar(r.p)}<span class="mono small">${r.p == null ? "–" : Math.round(r.p * 100) + " %"}</span></div>`).join("")}</div>
+    <div class="grid2">
+      <div class="card soft"><h3>Das kannst du schon</h3>${rep.strong.length || rep.strongSkills.length ? `<ul>${rep.strong.map(id => `<li>${esc(stName(id))}</li>`).join("")}${rep.strongSkills.map(k => `<li>${SKILL[k]}</li>`).join("")}</ul>` : `<p class="small">Spiel die Lager, dann sammeln sich hier deine Stärken.</p>`}</div>
+      <div class="card soft"><h3>Das solltest du üben</h3>${rep.weak.length || rep.weakSkills.length ? `<ul>${rep.weak.map(id => `<li><b>${esc(stName(id))}:</b> ${TOPIC_TIPS[id]}</li>`).join("")}${rep.weakSkills.map(k => `<li><b>${SKILL[k]}:</b> ${SKILL_TIPS[k]}</li>`).join("")}</ul>` : `<p>Keine echten Schwächen. Lies am Abend noch einmal den Lernzettel, das reicht.</p>`}</div>
+    </div></div>`;
+}
+
+/* ---------- Lernzettel ---------- */
+function lernzettelHTML() {
+  const rep = S.reports[0];
+  const name = S.name || "Paul";
+  const rows = [
+    [1, "rein", "Prima", "c–c", 0, "Jingle Bells", true],
+    [2, "klein", "kleine Sekunde", "e–f, h–c", 1, "Der weiße Hai", false],
+    [2, "groß", "große Sekunde", "c–d", 2, "Alle meine Entchen", false],
+    [3, "klein", "kleine Terz", "e–g, a–c", 3, "Greensleeves · abwärts: Kuckuck", true],
+    [3, "groß", "große Terz", "c–e, f–a", 4, "Oh When the Saints", true],
+    [4, "rein", "reine Quarte", "c–f", 5, "O Tannenbaum", null],
+    [4, "übermäßig", "Tritonus", "f–h", 6, "Maria (West Side Story)", false],
+    [5, "rein", "reine Quinte", "c–g", 7, "Morgen kommt der Weihnachtsmann", true],
+    [6, "klein", "kleine Sexte", "e–c′", 8, "dunkler als die große Sexte", true],
+    [6, "groß", "große Sexte", "c–a", 9, "My Bonnie Is Over the Ocean", true],
+    [7, "klein", "kleine Septime", "d–c′", 10, "Somewhere (West Side Story)", false],
+    [7, "groß", "große Septime", "c–h", 11, "Oktave minus 1 Halbton", false],
+    [8, "rein", "Oktave", "c–c′", 12, "Somewhere Over the Rainbow", true]
+  ];
+  const personal = rep && (rep.weak.length || rep.weakSkills.length)
+    ? `<div class="lz-box lz-personal"><h3>Für dich besonders wichtig</h3><ul>${rep.weak.map(id => `<li>${TOPIC_TIPS[id]}</li>`).join("")}${rep.weakSkills.map(k => `<li>${SKILL_TIPS[k]}</li>`).join("")}</ul></div>` : "";
+  return `<article class="lernzettel" id="lernzettel">
+    <header class="lz-head"><div><div class="kicker">Lernzettel Musik · Klasse 7</div><h2>Intervalle auf einen Blick</h2></div><div class="lz-for">für ${esc(name)}<br><span class="small">erkämpft am Klangberg</span></div></header>
+    <div class="lz-grid">
+      <div class="lz-box"><h3>1 · Was ist ein Intervall?</h3><p>Der <b>Abstand zwischen zwei Tönen</b>. Die Namen sind lateinische Ordnungszahlen.</p>
+        <p><b>melodisch</b> = nacheinander (nebeneinander notiert)<br><b>harmonisch</b> = gleichzeitig (übereinander notiert)</p>
+        <p>Der <b>Anfangston zählt mit</b>: c(1) d(2) e(3) = Terz. Aufwärts und abwärts heißt das Intervall gleich.</p></div>
+      <div class="lz-box"><h3>2 · In zwei Schritten bestimmen</h3><ol><li><b>Stufen zählen</b> (Linien und Zwischenräume) → <b>Name</b></li><li><b>Halbtöne zählen</b> (Klaviatur) → <b>Art</b>: rein, groß oder klein</li></ol>
+        <p><b>Linien-Trick:</b> Linie–Linie oder Zwischenraum–Zwischenraum = 3, 5, 7 (ungerade). Linie–Zwischenraum = 2, 4, 6, 8 (gerade).</p></div>
+    </div>
+    <div class="lz-box"><h3>3 · Alle Intervalle bis zur Oktave</h3>
+      <div class="lz-tablewrap"><table class="lz-table"><thead><tr><th>Stufen</th><th>Intervall</th><th>Beispiel</th><th class="num">Halbtöne</th><th>Merklied</th><th>Klang</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td><span class="lz-n" style="background:${icol(r[0])}">${r[0]}</span></td><td><b>${r[2]}</b></td><td>${r[3]}</td><td class="num mono">${r[4]}</td><td>${r[5]}</td><td>${r[6] === null ? "dazwischen" : r[6] ? "konsonant" : "dissonant"}</td></tr>`).join("")}
+      </tbody></table></div></div>
+    <div class="lz-grid">
+      <div class="lz-box"><h3>4 · Halbtöne an der Klaviatur</h3>${keyboardSVG({ white: 8, marks: { 64: "a", 65: "b", 71: "a", 72: "b" } })}
+        <p><b>e–f</b> und <b>h–c</b> sind Halbtonschritte (keine schwarze Taste dazwischen). Alle anderen Nachbarn unter den weißen Tasten sind Ganztöne (2 Halbtöne).</p>
+        <p class="small">♯ erhöht: f → fis. ♭ erniedrigt: e → es, a → as, h → b.</p></div>
+      <div class="lz-box"><h3>5 · Rein, groß, klein</h3><p><b>rein:</b> Prima, Quarte, Quinte, Oktave (1, 4, 5, 8)</p><p><b>groß oder klein:</b> Sekunde, Terz, Sexte, Septime (2, 3, 6, 7)</p><p>Groß ist immer <b>1 Halbton größer</b> als klein. Eine „große Quinte“ gibt es nicht.</p>
+        <h3>6 · Wirkung</h3><p><b>Konsonanz:</b> ruhig, verschmelzend (Oktave, Quinte, Terzen, Sexten).<br><b>Dissonanz:</b> reibend, spannungsvoll (Sekunden, Septimen, Tritonus).</p></div>
+    </div>
+    ${personal}
+    <div class="lz-box lz-tips"><h3>Im Test</h3><ul><li>Mit dem Bleistift unter jede Stufe eine kleine Zahl schreiben.</li><li>Erst den Namen, dann die Art bestimmen.</li><li>Beim Hören das Merklied leise im Kopf singen.</li><li>Auf ♯ und ♭ achten: Sie ändern die Art, nicht den Namen.</li></ul></div>
+  </article>`;
+}
+
+/* ============ SPIELABLAUF ============ */
+const LS = "intervall-expedition-v1";
+function blank() { return { v: 1, name: "", stars: {}, best: {}, stats: {}, review: [], time: 0, boss: { tries: 0, wins: 0, best: null }, reports: [], unlockAll: false, sound: true, blitz: { best: 0, runs: 0 }, lz: false }; }
+let S = (() => { try { const s = JSON.parse(localStorage.getItem(LS)); if (s && s.v === 1) return Object.assign(blank(), s); } catch (e) {} return blank(); })();
+function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
+function stat(id) { return S.stats[id] || (S.stats[id] = { answered: 0, correct: 0, hints: 0 }); }
+const app = document.getElementById("app");
+let RUN = null;
+const stationOpen = i => S.unlockAll || i === 0 || !!S.stars[STATIONS[i - 1].id];
+const allDone = () => STATIONS.every(s => S.stars[s.id]);
+const nextOpenIndex = () => { const i = STATIONS.findIndex(s => !S.stars[s.id]); return i < 0 ? 8 : i; };
+const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+
+function toast(msg) {
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.classList.add("out"), 2200); setTimeout(() => t.remove(), 2700);
+}
+function view(html) { app.innerHTML = html; window.scrollTo(0, 0); }
+function crumbs(extra = "") { return `<nav class="crumbs"><button class="btn ghost small" data-act="home">← Zur Karte</button>${extra}</nav>`; }
+
+/* ---------- Startseite ---------- */
+function home() {
+  RUN = null;
+  const nRev = S.review.length;
+  view(`
+  <header class="top">
+    <div class="stack" style="gap:6px"><div class="kicker">Musik · Klasse 7 · Thema Intervalle</div><h1>Intervall-Expedition</h1>
+      <p class="lead">Klettere über acht Lager von der Prima bis zur Oktave auf den Klangberg. Oben wartet der Misston, ein Sturm aus schiefen Tönen.</p></div>
+    <div class="topnav"><button class="btn ghost small" data-act="sound">${S.sound ? "🔊 Ton an" : "🔇 Ton aus"}</button><button class="btn ghost small" data-act="parents">Für Eltern</button></div>
+  </header>
+  ${S.name ? "" : `<section class="card namecard"><label for="nameIn">Wie heißt du, Expeditionsleiter?</label><div class="row"><input id="nameIn" autocomplete="off" placeholder="Dein Vorname" maxlength="20"><button class="btn primary" data-act="name">Los geht's</button></div></section>`}
+  <section class="card mapcard">${mapSVG()}<p class="maphint">${allDone() ? "Alle Lager geschafft! Der Gipfel ist offen." : `Nächstes Ziel: Lager ${nextOpenIndex() + 1}, ${esc(STATIONS[nextOpenIndex()].name)}. Tippe auf ein Lager.`}</p></section>
+  <section class="stations">${STATIONS.map((s, i) => stationCard(s, i)).join("")}
+    <button class="stcard bosscard${allDone() || S.unlockAll ? "" : " locked"}" data-go="boss"><span class="bossicon">${bossSVG(64)}</span><span class="stbody"><span class="stzone">Gipfel · Bossfight</span><span class="stname">Der Misston</span><span class="stplace">${S.boss.wins ? `Besiegt (${S.boss.wins}×). Du kannst ihn erneut herausfordern.` : allDone() || S.unlockAll ? "Bereit für den Kampf?" : "Öffnet sich, wenn alle acht Lager geschafft sind."}</span></span></button>
+  </section>
+  <section class="tools">
+    <button class="tool" data-act="blitz"><b>⚡ Faktenblitz</b><span>10 schnelle Wissensfragen${S.blitz.best ? ` · Rekord ${S.blitz.best}/10` : ""}</span></button>
+    <button class="tool" data-act="labor"><b>🎧 Hörlabor</b><span>Alle Intervalle anhören, mit Merkliedern</span></button>
+    <button class="tool" data-act="review"${nRev ? "" : " disabled"}><b>🏕 Trainingslager${nRev ? `<span class="badge">${nRev}</span>` : ""}</b><span>${nRev ? "Deine Fehler noch einmal üben" : "Hier landen Aufgaben, die noch nicht saßen"}</span></button>
+    <button class="tool${S.lz ? " gold" : ""}" data-act="lz"${S.lz ? "" : " disabled"}><b>📜 Lernzettel</b><span>${S.lz ? "Dein Lernzettel für den Test" : "Belohnung, wenn der Misston besiegt ist"}</span></button>
+    ${S.reports.length ? `<button class="tool" data-act="report"><b>📊 Auswertung</b><span>Letzter Bossfight: Note ${S.reports[0].grade.n}</span></button>` : ""}
+  </section>
+  <p class="foot small">Tipp: Kopfhörer oder Lautsprecher an. Dein Fortschritt wird nur auf diesem Gerät gespeichert.</p>`);
+  const ni = document.getElementById("nameIn");
+  if (ni) ni.onkeydown = e => { if (e.key === "Enter") setName(); };
+}
+function setName() { const v = (document.getElementById("nameIn").value || "").trim(); if (!v) return toast("Schreib deinen Namen ins Feld."); S.name = v.slice(0, 20); save(); home(); }
+function stationCard(s, i) {
+  const open = stationOpen(i), st = S.stars[s.id] || 0;
+  return `<button class="stcard${open ? "" : " locked"}" data-go="${s.id}" style="--z:${icol(i + 1)}">
+    <span class="stnum">${i + 1}</span><span class="stbody"><span class="stzone">Lager ${i + 1} · ${NUMNAMES[i]}${open ? "" : " · 🔒"}</span><span class="stname">${esc(s.name)}</span><span class="stplace">${esc(s.topic)}</span>${st ? `<span class="ststars" aria-label="${st} von 3 Sternen">${"★".repeat(st)}<span class="off">${"★".repeat(3 - st)}</span></span>` : ""}</span></button>`;
+}
+
+/* ---------- Station ---------- */
+function stationIntro(id) {
+  const i = STATIONS.findIndex(s => s.id === id), s = STATIONS[i];
+  view(`${crumbs()}
+  <section class="card intro" style="--z:${icol(i + 1)}">
+    <div class="introhead"><span class="stnum big">${i + 1}</span><div><div class="kicker">Lager ${i + 1} · ${NUMNAMES[i]}-Lager</div><h2>${esc(s.name)}: ${esc(s.topic)}</h2></div></div>
+    <div class="lesson stack">${LESSONS[id]()}</div>
+    <div class="bubble-row">${tonioSVG(70)}<p class="bubble">${["Hier fängt alles an. Lies dir die Karte durch, dann kommen 8 Aufgaben.", "Namen lernen geht schnell, wenn du die Eselsbrücken benutzt!", "Finger raus und mitzählen. Die erste Note ist immer 1!", "Jetzt bist du der Komponist. Du setzt die Noten selbst.", "Die Klaviatur ist dein Lineal. Tipp ruhig auf die Tasten!", "Hier wird es knifflig. Zwei Schritte: Stufen, dann Halbtöne.", "Ohren auf! Du kannst jede Aufgabe so oft anhören, wie du willst.", "Letztes Lager vor dem Gipfel. Wie klingen die Intervalle?"][i]}</p></div>
+    <div class="row"><button class="btn primary big" data-act="start" data-id="${id}">Aufgaben starten</button>${S.stars[id] ? `<span class="small">Bisher: ${"★".repeat(S.stars[id])} · beste Runde ${S.best[id] || 0}/8</span>` : ""}</div>
+  </section>`);
+}
+function startRun(mode, tasks, extra = {}) {
+  RUN = Object.assign({ mode, tasks, i: 0, results: [], hint: false }, extra);
+  showTask();
+}
+
+/* ---------- Aufgabe ---------- */
+function runHead() {
+  const n = RUN.tasks.length, i = RUN.i;
+  if (RUN.mode === "boss") {
+    const B = RUN.boss;
+    return `<section class="bossbar card"><div class="bossfig ${RUN.anim || ""}">${bossSVG(120)}</div>
+      <div class="stack" style="gap:8px;flex:1"><div class="row between"><b>Der Misston</b><span class="mono small">${B.hp}/${B.max}</span></div>
+      <div class="hpbar"><i style="width:${B.hp / B.max * 100}%"></i></div>
+      <div class="row between"><span class="hearts" aria-label="${B.hearts} Herzen">${"♥".repeat(B.hearts)}<span class="lost">${"♥".repeat(B.heartsMax - B.hearts)}</span></span><span class="small">Joker: ${"🃏".repeat(B.jokers) || "keine"}</span></div>
+      <p class="taunt">${esc(RUN.taunt || "")}</p></div></section>`;
+  }
+  const title = RUN.mode === "station" ? STATIONS.find(s => s.id === RUN.st).name : RUN.mode === "blitz" ? "⚡ Faktenblitz" : "🏕 Trainingslager";
+  return `<div class="runhead"><button class="btn ghost small" data-act="quit">← Abbrechen</button><div class="stack" style="gap:4px;flex:1;min-width:0"><div class="row between"><b>${esc(title)}</b><span class="mono small">${i + 1} / ${n}</span></div>
+    <div class="dots">${RUN.tasks.map((_, k) => `<i class="${k < i ? (RUN.results[k].ok ? "ok" : "no") : k === i ? "cur" : ""}"></i>`).join("")}</div></div></div>`;
+}
+function showTask() {
+  const t = RUN.tasks[RUN.i]; RUN.hint = false; RUN.anim = "";
+  view(`${runHead()}<section class="card task" id="task"><div class="row between taskhead"><div class="kicker">${esc(STATIONS.find(s => s.id === t.st).topic)}</div><button class="btn ghost small" data-act="hint">${RUN.mode === "boss" ? `🃏 Joker: Tipp (${RUN.boss.jokers})` : "💡 Tipp"}</button></div><h2 class="q">${t.t === "gap" ? "Fülle die Lücken." : t.t === "tf" ? "Richtig oder falsch?" : t.q}</h2>${t.t === "tf" ? `<p class="tfq">${esc(t.q)}</p>` : ""}
+    <div class="hintbox" hidden></div>${visHTML(t)}<div class="answer"></div>
+    <div class="feedback" hidden></div></section>`);
+  const el = document.getElementById("task");
+  renderTask(t, el, v => answer(t, el, v));
+  if (t.autoplay && t.vis && t.vis.play) setTimeout(() => playInterval(...t.vis.play), 250);
+  if (RUN.mode === "boss" && RUN.boss.jokers === 0) el.querySelector('[data-act="hint"]').disabled = true;
+}
+function giveHint() {
+  const el = document.getElementById("task"); if (!el || el.classList.contains("answered") || RUN.hint) return;
+  if (RUN.mode === "boss") { if (!RUN.boss.jokers) return; RUN.boss.jokers--; RUN.boss.used++; }
+  RUN.hint = true; const hb = el.querySelector(".hintbox"); hb.hidden = false; hb.innerHTML = `<b>Tipp:</b> ${RUN.tasks[RUN.i].h}`;
+  el.querySelector('[data-act="hint"]').disabled = true;
+}
+function answer(t, el, v) {
+  const ok = checkTask(t, v);
+  markTask(t, el, v, ok);
+  RUN.results.push({ t, ok, hint: RUN.hint });
+  if (RUN.mode !== "boss") { const s = stat(t.st); s.answered++; if (ok) s.correct++; if (RUN.hint) s.hints++; }
+  if (!ok) { if (!S.review.some(r => r.id === t.id)) S.review.unshift(JSON.parse(JSON.stringify(t))); S.review = S.review.slice(0, 40); }
+  else if (RUN.mode === "review") S.review = S.review.filter(r => r.id !== t.id);
+  save();
+  sfx(ok ? "good" : "bad");
+  let bossLine = "";
+  if (RUN.mode === "boss") {
+    const B = RUN.boss;
+    if (ok) { B.hp = Math.max(0, B.hp - 1); RUN.anim = "hit"; RUN.taunt = pick(["Autsch! Das klang ja richtig sauber!", "Grrr … eine reine Quinte tut mir weh!", "Woher kennst du das?", "Hör auf, so richtig zu zählen!", "Meine schiefen Töne werden schwächer …"]); setTimeout(() => sfx("hit"), 350); }
+    else { B.hearts--; RUN.anim = "laugh"; RUN.taunt = pick(["Ha! Das war schief!", "Falsch gezählt, falsch gezählt!", "Reib, reib, kleine Sekunde!", "Noch so ein Fehler und der Gipfel gehört mir!"]); }
+    document.querySelector(".bossbar").outerHTML = runHead();
+    bossLine = ok ? `<p class="hitmsg">Treffer! Der Misston verliert einen Lebenspunkt.</p>` : `<p class="hitmsg bad">Der Misston trifft dich. Du verlierst ein Herz.</p>`;
+  }
+  const fb = el.querySelector(".feedback"); fb.hidden = false; fb.className = "feedback " + (ok ? "ok" : "no");
+  const how = ok ? "" : howHTML(t);
+  fb.innerHTML = `<div class="fbhead">${tonioSVG(54, ok ? "happy" : "sad")}<div class="stack" style="gap:6px"><b class="fbtitle">${ok ? pick(["Richtig!", "Stark!", "Genau!", "Super gezählt!", "Sitzt!"]) : "Nicht ganz."}</b>
+    ${ok ? "" : `<p>Richtig ist: <b>${correctHTML(t)}</b></p>`}<p>${t.x || ""}</p>${bossLine}</div></div>
+    ${how ? `<div class="how"><div class="kicker">So geht's</div>${how}</div>` : ""}
+    <div class="row"><button class="btn primary big" data-act="next">Weiter →</button></div>`;
+  fb.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+}
+function next() {
+  if (RUN.mode === "boss") {
+    const B = RUN.boss;
+    if (B.hp <= 0) return bossEnd(true);
+    if (B.hearts <= 0) return bossEnd(false);
+    if (RUN.i + 1 >= RUN.tasks.length) RUN.tasks = RUN.tasks.concat(bossTasks().slice(3));
+  }
+  RUN.i++;
+  if (RUN.i >= RUN.tasks.length) return RUN.mode === "station" ? finishStation() : RUN.mode === "blitz" ? finishBlitz() : finishReview();
+  showTask();
+}
+function score(results) { return results.reduce((a, r) => a + (r.ok ? (r.hint ? .5 : 1) : 0), 0); }
+function finishStation() {
+  const id = RUN.st, i = STATIONS.findIndex(s => s.id === id), n = RUN.results.length, right = RUN.results.filter(r => r.ok).length;
+  const p = score(RUN.results) / n, stars = p >= .9 ? 3 : p >= .7 ? 2 : 1;
+  const first = !S.stars[id];
+  S.stars[id] = Math.max(S.stars[id] || 0, stars); S.best[id] = Math.max(S.best[id] || 0, right); save();
+  const wrong = RUN.results.filter(r => !r.ok);
+  view(`<section class="card result" style="--z:${icol(i + 1)}">
+    <div class="bigstars">${"★".repeat(stars)}<span>${"★".repeat(3 - stars)}</span></div>
+    <h2>${stars === 3 ? "Lager gemeistert!" : stars === 2 ? "Gut gemacht!" : "Lager geschafft!"}</h2>
+    <p class="lead"><b>${right} von ${n}</b> Aufgaben richtig${RUN.results.some(r => r.hint) ? " (mit Tipp zählt eine Aufgabe halb)" : ""}.
+      ${stars < 3 ? (stars === 1 ? " Spiel das Lager ruhig noch einmal. Die Aufgaben sind jedes Mal etwas anders." : " Für drei Sterne brauchst du fast alles ohne Tipp.") : ""}</p>
+    ${first && i < 7 ? `<p>🔓 Lager ${i + 2} (${esc(STATIONS[i + 1].name)}) ist jetzt offen.</p>` : ""}${first && i === 7 ? `<p>🔓 Der Gipfel ist offen. Der Misston wartet!</p>` : ""}
+    ${wrong.length ? `<div class="card soft"><h3>Das schau dir noch einmal an</h3><ul>${wrong.map(r => `<li>${r.t.x}</li>`).join("")}</ul><p class="small">Diese Aufgaben warten im Trainingslager auf dich.</p></div>` : ""}
+    <div class="row">${i < 7 ? `<button class="btn primary big" data-go="${STATIONS[i + 1].id}">Weiter zu Lager ${i + 2}</button>` : `<button class="btn primary big" data-go="boss">Auf zum Gipfel!</button>`}
+      <button class="btn ghost" data-act="start" data-id="${id}">Nochmal spielen</button><button class="btn ghost" data-act="home">Zur Karte</button></div>
+  </section>`);
+  sfx(stars >= 2 ? "win" : "good");
+}
+function finishBlitz() {
+  const right = RUN.results.filter(r => r.ok).length; S.blitz.runs++; S.blitz.best = Math.max(S.blitz.best, right); save();
+  view(`<section class="card result"><div class="bigscore mono">${right}<span>/10</span></div><h2>${right >= 9 ? "Blitzgescheit!" : right >= 7 ? "Starke Runde!" : right >= 5 ? "Ordentlich!" : "Da geht noch was!"}</h2>
+    <p class="lead">${right >= 7 ? "Die Fakten sitzen." : "Fehler landen im Trainingslager. Lies dazu auch die Wissenskarten der Lager noch einmal."} Dein Rekord: ${S.blitz.best}/10.</p>
+    <div class="row"><button class="btn primary big" data-act="blitz">Noch eine Runde</button><button class="btn ghost" data-act="home">Zur Karte</button></div></section>`);
+}
+function finishReview() {
+  const right = RUN.results.filter(r => r.ok).length;
+  view(`<section class="card result"><h2>Training beendet</h2><p class="lead">${right} von ${RUN.results.length} jetzt richtig. ${S.review.length ? `Noch ${S.review.length} Aufgaben im Trainingslager.` : "Das Trainingslager ist leer. Super!"}</p>
+    <div class="row">${S.review.length ? `<button class="btn primary big" data-act="review">Weiter trainieren</button>` : ""}<button class="btn ghost" data-act="home">Zur Karte</button></div></section>`);
+}
+
+/* ---------- Bossfight ---------- */
+function bossIntro() {
+  if (!(allDone() || S.unlockAll)) return toast("Der Gipfel öffnet sich erst, wenn alle acht Lager geschafft sind.");
+  view(`${crumbs()}<section class="card bossintro">
+    <div class="bossstage">${bossSVG(220, "float")}</div>
+    <div class="stack"><div class="kicker">Gipfel des Klangbergs · Bossfight</div><h2>Der Misston</h2>
+      <p class="lead">„Hahaha! Ich bin der Misston. Ich verdrehe jedes Intervall, bis es schief klingt. Wenn du mich besiegen willst, musst du alles können: Fakten, Noten, Halbtöne und Hören!“</p>
+      <ul><li>Jede richtige Antwort ist ein <b>Treffer</b>. Nach <b>10 Treffern</b> ist der Misston besiegt.</li><li>Du hast <b>4 Herzen</b>. Jeder Fehler kostet ein Herz.</li><li>Du hast <b>2 Joker</b> für einen Tipp.</li>
+        <li>Als Belohnung bekommst du deinen <b>Lernzettel</b> für den Test.</li></ul>
+      <div class="row"><button class="btn primary big" data-act="fight">Kampf beginnen</button></div></div></section>`);
+}
+function startBoss() {
+  S.boss.tries++; save(); sfx("boss");
+  startRun("boss", bossTasks(), { boss: { hp: 10, max: 10, hearts: 4, heartsMax: 4, jokers: 2, used: 0 }, taunt: "Zeig mal, was du kannst!" });
+}
+function bossEnd(won) {
+  const rep = buildReport(won, RUN.results, RUN.boss.used);
+  S.reports.unshift(rep); S.reports = S.reports.slice(0, 10);
+  if (won) { S.boss.wins++; S.lz = true; }
+  S.boss.best = Math.max(S.boss.best || 0, rep.p); save();
+  const hpLeft = RUN.boss.hp; RUN = null;
+  if (won) {
+    sfx("win");
+    view(`<section class="card victory"><div class="confetti" aria-hidden="true">${Array.from({ length: 24 }, (_, k) => `<i style="--x:${rnd(100)}%;--d:${(rnd(20) / 10).toFixed(1)}s;--c:${icol(1 + (k % 8))}"></i>`).join("")}</div>
+      <div class="bossstage">${bossSVG(160, "defeated")}</div>
+      <div class="stack"><div class="kicker">Gipfel erreicht</div><h2>Du hast den Misston besiegt!</h2>
+      <p class="lead">Der Sturm verzieht sich, und über dem Klangberg erklingt eine reine Oktave. ${esc(S.name || "Paul")}, du hast ${rep.right} von ${rep.n} Bossaufgaben richtig gelöst.</p>
+      <p>Als Belohnung bekommst du deinen <b>Lernzettel</b>. Lies ihn heute Abend einmal durch und morgen früh noch einmal.</p>
+      <div class="row"><button class="btn gold big" data-act="lz">📜 Lernzettel holen</button><button class="btn ghost" data-act="report">Auswertung ansehen</button><button class="btn ghost" data-act="home">Zur Karte</button></div></div></section>`);
+  } else {
+    view(`<section class="card result"><div class="bossstage">${bossSVG(160, "float")}</div><h2>Der Misston war diesmal stärker.</h2>
+      <p class="lead">Du hast ${10 - hpLeft} von 10 Treffern geschafft. Schau dir die Auswertung an und übe im Trainingslager, dann klappt es beim nächsten Mal.</p>
+      <div class="row"><button class="btn primary big" data-act="fight">Nochmal kämpfen</button><button class="btn ghost" data-act="report">Auswertung</button>${S.review.length ? `<button class="btn ghost" data-act="review">Trainingslager</button>` : ""}<button class="btn ghost" data-act="home">Zur Karte</button></div></section>`);
+  }
+}
+
+/* ---------- Weitere Seiten ---------- */
+function showReport() {
+  const rep = S.reports[0]; if (!rep) return home();
+  view(`${crumbs()}<section class="card"><div class="kicker">Auswertung nach dem Bossfight</div><h2>So stehst du vor dem Test</h2>${reportHTML(rep)}
+    <div class="row">${S.lz ? `<button class="btn gold" data-act="lz">📜 Lernzettel</button>` : ""}${S.review.length ? `<button class="btn ghost" data-act="review">Trainingslager (${S.review.length})</button>` : ""}</div></section>`);
+}
+function showLZ(force) {
+  if (!S.lz && !force) return toast("Den Lernzettel gibt es, wenn du den Misston besiegt hast.");
+  view(`${crumbs(inFrame ? "" : `<button class="btn ghost small" data-act="print">🖨 Drucken</button>`)}${lernzettelHTML()}`);
+}
+let labBase = "c", labMode = "mel", labDir = 1;
+function labor() {
+  const bases = ["c", "d", "f", "g"], b = N(bases.includes(labBase) ? labBase : "c");
+  view(`${crumbs()}<section class="card"><div class="kicker">Hörlabor</div><h2>Alle Intervalle zum Anhören</h2>
+    <p class="lead">Tippe auf ein Intervall. Du hörst es und siehst es im Notensystem. Sing das Merklied leise mit.</p>
+    <div class="row labctl"><span class="small">Grundton:</span>${bases.map(x => `<button class="segb${x === labBase ? " on" : ""}" data-lab="base:${x}">${x}</button>`).join("")}
+      <span class="small">Spielart:</span><button class="segb${labMode === "mel" ? " on" : ""}" data-lab="mode:mel">nacheinander</button><button class="segb${labMode === "harm" ? " on" : ""}" data-lab="mode:harm">gleichzeitig</button>
+      <span class="small">Richtung:</span><button class="segb${labDir > 0 ? " on" : ""}" data-lab="dir:1">aufwärts</button><button class="segb${labDir < 0 ? " on" : ""}" data-lab="dir:-1">abwärts</button></div>
+    <div class="labgrid">${BYSEMI.map(x => `<button class="labbtn" data-labplay="${x.s}" style="--c:${icol(x.num)}"><b>${x.label}</b><span class="mono small">${x.s} Halbtöne</span></button>`).join("")}</div>
+    <div id="labout" class="labout"><p class="small">Noch nichts ausgewählt.</p></div>
+    <p class="small">Kein Ton? Prüfe die Lautstärke und am iPad den Stummschalter an der Seite.</p></section>`);
+  app.querySelectorAll("[data-lab]").forEach(btn => btn.onclick = () => { const [k, v] = btn.dataset.lab.split(":"); if (k === "base") labBase = v; if (k === "mode") labMode = v; if (k === "dir") labDir = +v; labor(); });
+  app.querySelectorAll("[data-labplay]").forEach(btn => btn.onclick = () => {
+    const x = BYSEMI[+btn.dataset.labplay], dir = labMode === "harm" ? 1 : labDir;
+    const n1 = dir > 0 ? b : { d: b.d + 7, a: b.a };
+    const d2 = n1.d + dir * (x.num - 1), nat = midiOf({ d: d2, a: 0 }), want = midiOf(n1) + dir * x.s;
+    const n2 = { d: d2, a: want - nat };
+    playInterval(midiOf(n1), want, labMode);
+    const merk = dir < 0 && x.down ? x.down + " (abwärts)" : x.up;
+    document.getElementById("labout").innerHTML = `<div class="grid2"><div>${staffSVG({ notes: [n1, n2], mode: labMode, W: 300 })}</div><div class="stack"><h3 style="color:${icol(x.num)}">${x.label}</h3>
+      <p><b>${noteName(n1)} – ${noteName(n2)}</b> · ${x.num} Stufen · ${x.s} Halbtöne · ${CONSONANT.includes(x.s) ? (x.s === 5 ? "steht zwischen konsonant und dissonant" : "konsonant") : "dissonant"}</p><p>Merklied: ${merk}</p></div></div>`;
+  });
+}
+function parents() {
+  const mins = Math.round(S.time / 60);
+  view(`${crumbs()}<section class="card"><div class="kicker">Für Eltern</div><h2>Überblick</h2>
+    <p class="lead">Gespielte Zeit: <b>${mins} Minuten</b> · Bossfight: ${S.boss.tries} Versuche, ${S.boss.wins} Siege · Faktenblitz-Rekord: ${S.blitz.best}/10 · Trainingslager: ${S.review.length} offene Aufgaben</p>
+    <div class="tablewrap"><table class="ptable"><thead><tr><th>Lager</th><th>Thema</th><th>Sterne</th><th class="num">Antworten</th><th class="num">richtig</th><th class="num">Tipps</th></tr></thead><tbody>
+    ${STATIONS.map((s, i) => { const st = S.stats[s.id] || { answered: 0, correct: 0, hints: 0 }; return `<tr><td>${i + 1}</td><td>${esc(s.topic)}</td><td>${S.stars[s.id] ? "★".repeat(S.stars[s.id]) : "–"}</td><td class="num">${st.answered}</td><td class="num">${st.answered ? Math.round(st.correct / st.answered * 100) + " %" : "–"}</td><td class="num">${st.hints}</td></tr>`; }).join("")}
+    </tbody></table></div>
+    ${S.reports.length ? `<h3>Bossfights</h3><ul>${S.reports.map(r => `<li>${new Date(r.at).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" })}: ${r.won ? "gewonnen" : "verloren"}, ${r.right}/${r.n} richtig, geschätzte Note ${r.grade.n}</li>`).join("")}</ul>` : ""}
+    <h3>Inhalte</h3><p class="small">Begriff Intervall, melodisch/harmonisch, Namen Prima bis Oktave, Bestimmen und Notieren im Violinschlüssel (auf- und abwärts), Halb- und Ganztöne, reine/große/kleine Intervalle (auch mit ♯ und ♭), Hören mit Merkliedern, Konsonanz und Dissonanz. Grundlage: Angaben aus dem Unterricht und schulinterne Lehrpläne Musik G9 in NRW.</p>
+    <div class="row"><button class="btn ghost" data-act="unlock">${S.unlockAll ? "Freischaltung aufheben" : "Alle Lager und den Boss freischalten"}</button><button class="btn ghost" data-act="lzpeek">Lernzettel ansehen</button><button class="btn ghost" data-act="rename">Namen ändern</button><button class="btn danger" data-act="reset">Spielstand löschen</button></div>
+    <p class="small" id="resetmsg"></p></section>`);
+}
+
+/* ---------- Ereignisse ---------- */
+let resetArmed = false;
+document.addEventListener("click", e => {
+  const pl = e.target.closest("[data-play]");
+  if (pl) { const [a, b, m] = pl.dataset.play.split(","); playInterval(+a, +b, m); return; }
+  const key = e.target.closest(".lesson .key, .lernzettel .key");
+  if (key) { playMidi(+key.dataset.m); return; }
+  const go = e.target.closest("[data-go]");
+  if (go) {
+    const id = go.dataset.go;
+    if (id === "boss") return bossIntro();
+    const i = STATIONS.findIndex(s => s.id === id);
+    if (!stationOpen(i)) return toast(`Erst Lager ${i} schaffen, dann öffnet sich dieses Lager.`);
+    return stationIntro(id);
+  }
+  const act = e.target.closest("[data-act]"); if (!act || act.disabled) return;
+  const a = act.dataset.act;
+  if (a !== "reset") resetArmed = false;
+  switch (a) {
+    case "home": return home();
+    case "name": return setName();
+    case "sound": S.sound = !S.sound; save(); return home();
+    case "start": return startRun("station", stationTasks(act.dataset.id), { st: act.dataset.id });
+    case "quit": return RUN && RUN.mode === "station" ? stationIntro(RUN.st) : home();
+    case "hint": return giveHint();
+    case "next": return next();
+    case "replay": { const t = RUN && RUN.tasks[RUN.i]; if (t && t.vis && t.vis.play) playInterval(...t.vis.play); return; }
+    case "blitz": return startRun("blitz", blitzTasks());
+    case "review": return S.review.length ? startRun("review", S.review.slice(0, 8).map(t => Object.assign({}, t))) : home();
+    case "labor": return labor();
+    case "lz": return showLZ();
+    case "lzpeek": return showLZ(true);
+    case "print": try { window.print(); } catch (err) {} return;
+    case "report": return showReport();
+    case "fight": return startBoss();
+    case "parents": return parents();
+    case "unlock": S.unlockAll = !S.unlockAll; save(); toast(S.unlockAll ? "Alles freigeschaltet." : "Freischaltung aufgehoben."); return parents();
+    case "rename": S.name = ""; save(); return home();
+    case "reset":
+      if (!resetArmed) { resetArmed = true; document.getElementById("resetmsg").textContent = "Wirklich alles löschen? Tippe zur Bestätigung noch einmal auf „Spielstand löschen“."; return; }
+      resetArmed = false; S = blank(); save(); toast("Spielstand gelöscht."); return home();
+  }
+});
+document.addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("g[data-go]")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
+});
+setInterval(() => { if (RUN && document.visibilityState === "visible") { S.time += 15; save(); } }, 15000);
+home();
+
+</script>
+</body>
+</html>

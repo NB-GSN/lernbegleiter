@@ -361,3 +361,38 @@ dialog form { display: grid; gap: 14px; }
 .actions .chooser { display: contents; }
 .actions .pick-list { flex-basis: 100%; }
 @media (max-width: 480px) { .hw .pill { display: none; } }
+
+/* Navigation mit gezeichneten Symbolen */
+.tabs button svg { width: 18px; height: 18px; flex: none; }
+@media (max-width: 760px) {
+  .tabs { gap: 2px; padding: 4px; }
+  .tabs button { flex: 1 1 0; min-width: 0; padding: 7px 2px; font-size: .68rem; }
+  .tabs button svg { width: 21px; height: 21px; }
+  .tabs button b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (min-width: 761px) and (max-width: 900px) { .tabs button { padding: 8px 11px; font-size: .88rem; } }
+.xp .streak { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Spielesaal */
+.saal { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 680px) { .saal { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .lsp.featured { grid-column: 1 / -1; } }
+.lsp { gap: 14px; }
+.lsp.featured { border-color: color-mix(in srgb, var(--c) 55%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--c) 14%, transparent), var(--card) 60%); }
+.lsp-top { display: flex; gap: 14px; align-items: center; }
+.lsp-ico { width: 60px; height: 60px; flex: none; border-radius: 18px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
+.lsp-ico svg { width: 36px; height: 36px; }
+.lsp-name { display: grid; gap: 3px; min-width: 0; }
+.lsp-name .eyebrow { color: var(--c); }
+.lsp-prog { display: grid; gap: 8px; }
+.lsp-prog .bar > span { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c)); }
+.lsp-foot { gap: 8px; }
+
+/* Spiel im Vollbild */
+.player { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: flex; flex-direction: column; }
+.player[hidden] { display: none; }
+.player-bar { display: flex; align-items: center; gap: 12px; padding: calc(8px + var(--safe-top)) 12px 8px; background: rgba(21, 18, 46, .95); border-bottom: 1px solid var(--line); }
+.player-bar b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+body.playing { overflow: hidden; }
+body.playing .tabs, body.playing .toast { z-index: 41; }
+body.playing .tabs { display: none; }

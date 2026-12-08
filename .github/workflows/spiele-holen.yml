@@ -1,0 +1,25 @@
+name: Lernspiele holen
+# Kopiert jede Nacht die neueste Fassung der Lernspiele in den Ordner spiele/.
+# Von Hand starten: Actions → Lernspiele holen → Run workflow.
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/spiele-holen.sh
+      - name: Speichern, falls sich etwas geändert hat
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add spiele
+          if git diff --cached --quiet -- spiele/latein spiele/erdkunde spiele/physik spiele/musik; then echo "Keine Änderungen"; exit 0; fi
+          perl -pi -e 's/const VERSION = .v(\d+)./"const VERSION = \x27v".($1+1)."\x27"/e' sw.js
+          git add sw.js
+          git commit -m "Lernspiele aktualisiert"
+          git push
